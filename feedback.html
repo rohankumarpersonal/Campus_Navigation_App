@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feedback — Campus Navigation System</title>
+  <meta name="description" content="Share your feedback about the Campus Navigation System. Rate your experience and help us improve." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💬</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <style>
+    .feedback-page {
+      min-height: 100vh;
+      background: var(--bg-page);
+      padding-top: var(--navbar-height);
+    }
+
+    .feedback-hero {
+      background: var(--gradient-primary);
+      padding: 48px 0 60px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feedback-hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .feedback-hero-content { position: relative; z-index: 1; }
+    .feedback-hero h1 { color: #fff; }
+    .feedback-hero p  { color: rgba(255,255,255,.8); }
+
+    /* Layout: left info + right form */
+    .feedback-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 48px;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 56px 24px 80px;
+    }
+
+    @media (max-width: 768px) { .feedback-layout { grid-template-columns: 1fr; } }
+
+    /* Info panel */
+    .feedback-info { }
+
+    .info-point {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .info-point-icon {
+      width: 44px; height: 44px;
+      border-radius: var(--radius-md);
+      background: var(--primary-lighter);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    [data-theme="dark"] .info-point-icon { background: rgba(29,78,216,.25); }
+
+    .info-point h5 { margin-bottom: 4px; }
+    .info-point p  { font-size: .85rem; color: var(--text-muted); }
+
+    /* Form card */
+    .feedback-form-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-2xl);
+      padding: 36px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* Star rating */
+    .star-container {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .star-btn {
+      font-size: 2.2rem;
+      cursor: pointer;
+      color: var(--border);
+      transition: all .15s;
+      background: none;
+      border: none;
+      filter: drop-shadow(0 0 0 transparent);
+      padding: 0;
+    }
+
+    .star-btn.active, .star-btn:hover {
+      color: var(--gold);
+      transform: scale(1.2);
+      filter: drop-shadow(0 3px 8px rgba(245,158,11,.5));
+    }
+
+    .rating-label {
+      font-size: .88rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* Category chips */
+    .cat-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .cat-chip {
+      padding: 8px 16px;
+      border-radius: var(--radius-full);
+      border: 1.5px solid var(--border);
+      background: none;
+      color: var(--text-secondary);
+      font-size: .84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .cat-chip.active {
+      border-color: var(--primary);
+      background: var(--primary-lighter);
+      color: var(--primary);
+    }
+    [data-theme="dark"] .cat-chip.active {
+      background: rgba(29,78,216,.25);
+      color: #93c5fd;
+    }
+
+    /* Success state */
+    .success-state {
+      text-align: center;
+      padding: 40px 20px;
+      display: none;
+    }
+    .success-state.visible { display: block; animation: fadeInUp .5s ease; }
+
+    .success-circle {
+      width: 90px; height: 90px;
+      background: var(--gradient-success);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.5rem;
+      margin: 0 auto 20px;
+      box-shadow: 0 0 30px rgba(16,185,129,.4);
+      animation: float 3s ease-in-out infinite;
+    }
+
+    /* Recent feedback stats */
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 32px; }
+    .stat-mini {
+      background: var(--bg-section);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .stat-mini .n { font-size: 1.6rem; font-weight: 800; color: var(--primary); font-family: 'Poppins', sans-serif; }
+    .stat-mini .l { font-size: .75rem; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="navbar-inner">
+      <div style="display:flex;align-items:center;gap:12px">
+        <a href="dashboard.html" class="btn btn-glass btn-sm">← Dashboard</a>
+        <a href="index.html" class="navbar-brand">
+          <div class="brand-icon">🧭</div>
+          <span>CampusNav</span>
+        </a>
+      </div>
+      <ul class="navbar-links">
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="search.html">Search</a></li>
+        <li><a href="map.html">Map</a></li>
+        <li><a href="feedback.html" class="active">Feedback</a></li>
+      </ul>
+      <div class="navbar-actions">
+        <button class="theme-toggle" data-theme-toggle>🌙</button>
+        <button class="hamburger" id="hamburger-btn"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="dashboard.html">🏠 Dashboard</a>
+    <a href="search.html">🔍 Search</a>
+    <a href="map.html">🗺️ Map</a>
+    <a href="feedback.html">💬 Feedback</a>
+  </div>
+
+  <div class="feedback-page">
+    <!-- Hero -->
+    <div class="feedback-hero">
+      <div class="container feedback-hero-content">
+        <div style="font-size:3rem;margin-bottom:12px;animation:float 3s ease-in-out infinite">💬</div>
+        <h1>Share Your Feedback</h1>
+        <p style="margin-top:10px">Help us improve CampusNav for every student, teacher, and visitor.</p>
+      </div>
+    </div>
+
+    <!-- Layout -->
+    <div class="feedback-layout">
+
+      <!-- Left: Info -->
+      <div data-animate>
+        <h2 style="margin-bottom:8px">Why Your Feedback Matters</h2>
+        <p style="margin-bottom:32px">We use your feedback to improve navigation accuracy, building information, and overall experience.</p>
+
+        <div class="info-point">
+          <div class="info-point-icon">✨</div>
+          <div>
+            <h5>Improve Navigation</h5>
+            <p>Tell us if any route or direction was confusing or inaccurate.</p>
+          </div>
+        </div>
+
+        <div class="info-point">
+          <div class="info-point-icon">🏛️</div>
+          <div>
+            <h5>Building Updates</h5>
+            <p>Notify us about incorrect building info, hours, or contact details.</p>
+          </div>
+        </div>
+
+        <div class="info-point">
+          <div class="info-point-icon">⚡</div>
+          <div>
+            <h5>Feature Requests</h5>
+            <p>Suggest new features that would make campus navigation easier for you.</p>
+          </div>
+        </div>
+
+        <div class="info-point">
+          <div class="info-point-icon">🐛</div>
+          <div>
+            <h5>Report Issues</h5>
+            <p>Found a bug or broken feature? Let us know so we can fix it fast.</p>
+          </div>
+        </div>
+
+        <!-- Mini stats -->
+        <div class="stats-row">
+          <div class="stat-mini">
+            <div class="n">4.8</div>
+            <div class="l">⭐ Avg Rating</div>
+          </div>
+          <div class="stat-mini">
+            <div class="n">120+</div>
+            <div class="l">Responses</div>
+          </div>
+          <div class="stat-mini">
+            <div class="n">98%</div>
+            <div class="l">Read Rate</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Form -->
+      <div data-animate data-animate-delay="2">
+        <div class="feedback-form-card">
+
+          <!-- Success state -->
+          <div class="success-state" id="success-state">
+            <div class="success-circle">✅</div>
+            <h2 style="margin-bottom:10px">Thank You! 🎉</h2>
+            <p style="color:var(--text-muted);margin-bottom:8px">Your feedback has been submitted successfully.</p>
+            <p style="font-size:.9rem;color:var(--text-muted)">We review all feedback and use it to improve CampusNav.</p>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px">
+              <button class="btn btn-outline" onclick="resetForm()">📝 Submit More Feedback</button>
+              <a href="dashboard.html" class="btn btn-primary">🏠 Go to Dashboard</a>
+            </div>
+          </div>
+
+          <!-- Form -->
+          <form id="feedback-form">
+            <h3 style="margin-bottom:4px">📝 Your Feedback</h3>
+            <p style="font-size:.88rem;color:var(--text-muted);margin-bottom:28px">All fields are required unless marked optional.</p>
+
+            <!-- Name + Email -->
+            <div class="grid-2" style="gap:16px">
+              <div class="form-group">
+                <label class="form-label" for="fb-name">Full Name</label>
+                <div class="input-group">
+                  <span class="input-icon">👤</span>
+                  <input type="text" id="fb-name" class="form-control" placeholder="John Doe" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="fb-email">Email <span style="color:var(--text-light)">(optional)</span></label>
+                <div class="input-group">
+                  <span class="input-icon">📧</span>
+                  <input type="email" id="fb-email" class="form-control" placeholder="you@example.com" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Category -->
+            <div class="form-group">
+              <label class="form-label">Category</label>
+              <div class="cat-chips" id="cat-chips">
+                <button type="button" class="cat-chip active" data-cat="Navigation">🧭 Navigation</button>
+                <button type="button" class="cat-chip" data-cat="Buildings">🏛️ Buildings</button>
+                <button type="button" class="cat-chip" data-cat="Map">🗺️ Map</button>
+                <button type="button" class="cat-chip" data-cat="Emergency">🚨 Emergency</button>
+                <button type="button" class="cat-chip" data-cat="UI/Design">🎨 UI/Design</button>
+                <button type="button" class="cat-chip" data-cat="General">💬 General</button>
+              </div>
+              <input type="hidden" id="fb-category" value="Navigation" />
+            </div>
+
+            <!-- Star Rating -->
+            <div class="form-group">
+              <label class="form-label">Your Rating</label>
+              <div class="star-container" id="star-container">
+                <button type="button" class="star-btn" data-val="1">★</button>
+                <button type="button" class="star-btn" data-val="2">★</button>
+                <button type="button" class="star-btn" data-val="3">★</button>
+                <button type="button" class="star-btn" data-val="4">★</button>
+                <button type="button" class="star-btn" data-val="5">★</button>
+              </div>
+              <div class="rating-label" id="rating-label">Click a star to rate your experience</div>
+              <input type="hidden" id="fb-rating" value="0" />
+            </div>
+
+            <!-- Feedback text -->
+            <div class="form-group">
+              <label class="form-label" for="fb-message">Your Message</label>
+              <textarea id="fb-message" class="form-control" rows="5"
+                placeholder="Tell us about your experience — what worked well, what could be improved…"
+                required></textarea>
+              <div style="text-align:right;font-size:.78rem;color:var(--text-light);margin-top:4px">
+                <span id="char-count">0</span>/500
+              </div>
+            </div>
+
+            <!-- Error -->
+            <div id="fb-error" style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:var(--radius-md);padding:12px 16px;color:var(--danger);font-size:.88rem;margin-bottom:16px;display:none"></div>
+
+            <!-- Submit -->
+            <button type="submit" class="btn btn-primary btn-full btn-lg" id="submit-btn">
+              Submit Feedback 🚀
+            </button>
+
+            <p style="text-align:center;font-size:.8rem;color:var(--text-light);margin-top:14px">
+              🔒 Your feedback is confidential and used only to improve CampusNav.
+            </p>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SCRIPTS -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/utils.js"></script>
+
+  <script>
+    const { Auth, DB, Utils } = window.CampusNav;
+
+    let selectedRating   = 0;
+    let selectedCategory = 'Navigation';
+
+    // ── Pre-fill logged-in user data ───────────────
+    const { auth } = window.CampusNav;
+    auth.onAuthStateChanged(user => {
+      if (user) {
+        document.getElementById('fb-name').value  = user.displayName || '';
+        document.getElementById('fb-email').value = user.email || '';
+      }
+    });
+
+    // ── Star Rating ────────────────────────────────
+    const ratingLabels = ['', 'Poor — Not helpful at all', 'Fair — Needs improvement',
+      'Good — Works, some issues', 'Very Good — Almost perfect!', 'Excellent — Love it! 🎉'];
+
+    document.querySelectorAll('.star-btn').forEach(btn => {
+      btn.addEventListener('mouseover', () => highlightStars(+btn.dataset.val));
+      btn.addEventListener('mouseleave', () => highlightStars(selectedRating));
+      btn.addEventListener('click', () => {
+        selectedRating = +btn.dataset.val;
+        document.getElementById('fb-rating').value = selectedRating;
+        highlightStars(selectedRating);
+        document.getElementById('rating-label').textContent = ratingLabels[selectedRating];
+      });
+    });
+
+    function highlightStars(val) {
+      document.querySelectorAll('.star-btn').forEach(s => {
+        s.classList.toggle('active', +s.dataset.val <= val);
+      });
+    }
+
+    // ── Category Chips ─────────────────────────────
+    document.querySelectorAll('.cat-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        selectedCategory = chip.dataset.cat;
+        document.getElementById('fb-category').value = selectedCategory;
+      });
+    });
+
+    // ── Character counter ──────────────────────────
+    document.getElementById('fb-message').addEventListener('input', (e) => {
+      const len = e.target.value.length;
+      document.getElementById('char-count').textContent = len;
+      if (len > 500) e.target.value = e.target.value.slice(0, 500);
+    });
+
+    // ── Form Submit ────────────────────────────────
+    document.getElementById('feedback-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errorEl = document.getElementById('fb-error');
+      errorEl.style.display = 'none';
+
+      const name    = document.getElementById('fb-name').value.trim();
+      const email   = document.getElementById('fb-email').value.trim();
+      const message = document.getElementById('fb-message').value.trim();
+      const rating  = selectedRating;
+
+      // Validate
+      if (!name)    { showError('Please enter your name.'); return; }
+      if (!message) { showError('Please write your feedback.'); return; }
+      if (!rating)  { showError('Please select a star rating.'); return; }
+      if (message.length < 10) { showError('Feedback must be at least 10 characters.'); return; }
+
+      const btn = document.getElementById('submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Submitting…';
+
+      const user   = auth.currentUser;
+      const result = await DB.submitFeedback({
+        name, email, rating,
+        category: selectedCategory,
+        message,
+        userId: user ? user.uid : null,
+      });
+
+      btn.disabled = false;
+      btn.textContent = 'Submit Feedback 🚀';
+
+      if (result.success) {
+        document.getElementById('feedback-form').style.display = 'none';
+        document.getElementById('success-state').classList.add('visible');
+        Utils.showToast('Feedback submitted! Thank you 🎉', 'success');
+      } else {
+        showError('Failed to submit. Please try again. ' + (result.error || ''));
+      }
+    });
+
+    function showError(msg) {
+      const el = document.getElementById('fb-error');
+      el.textContent = '⚠️ ' + msg;
+      el.style.display = 'block';
+    }
+
+    function resetForm() {
+      document.getElementById('feedback-form').reset();
+      document.getElementById('feedback-form').style.display = 'block';
+      document.getElementById('success-state').classList.remove('visible');
+      selectedRating = 0;
+      selectedCategory = 'Navigation';
+      highlightStars(0);
+      document.getElementById('rating-label').textContent = 'Click a star to rate your experience';
+      document.getElementById('char-count').textContent = '0';
+      document.querySelectorAll('.cat-chip').forEach((c, i) => c.classList.toggle('active', i === 0));
+      document.getElementById('fb-error').style.display = 'none';
+    }
+    window.resetForm = resetForm;
+  </script>
+</body>
+</html>

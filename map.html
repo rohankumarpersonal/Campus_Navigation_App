@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Map — Campus Navigation System</title>
+  <meta name="description" content="Interactive campus map with building markers, walking directions, and real-time navigation. Find any building on campus." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <style>
+    html, body { height: 100%; overflow: hidden; }
+
+    /* Full-screen map layout */
+    .map-page {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      padding-top: var(--navbar-height);
+    }
+
+    /* Map wrapper takes remaining height */
+    .map-wrapper {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    #map-container {
+      width: 100%; height: 100%;
+      background: #e8eaf6;
+    }
+
+    /* Floating search overlay */
+    .map-search-overlay {
+      position: absolute;
+      top: 16px; left: 50%;
+      transform: translateX(-50%);
+      width: min(580px, calc(100% - 32px));
+      z-index: 10;
+    }
+
+    .map-search-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-xl);
+    }
+
+    .map-search-inner { display: flex; gap: 10px; }
+    .map-search-inner input {
+      flex: 1;
+      padding: 12px 16px;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      outline: none;
+      font-size: .95rem;
+      color: var(--text-primary);
+      transition: var(--transition);
+    }
+    .map-search-inner input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(29,78,216,.12); }
+
+    /* Search results dropdown */
+    #search-results {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      max-height: 280px;
+      overflow-y: auto;
+      margin-top: 8px;
+      display: none;
+    }
+    #search-results.open { display: block; animation: slideDown .2s ease; }
+
+    .search-result-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      transition: var(--transition);
+    }
+    .search-result-item:last-child { border-bottom: none; }
+    .search-result-item:hover { background: var(--bg-section); }
+    .search-result-item .result-icon { font-size: 1.3rem; flex-shrink: 0; }
+    .search-result-item .result-name { font-weight: 600; font-size: .9rem; }
+    .search-result-item .result-dept { font-size: .78rem; color: var(--text-muted); }
+
+    /* Info panel */
+    .map-info-panel {
+      position: absolute;
+      bottom: 24px; left: 16px;
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-xl);
+      padding: 0;
+      width: 300px;
+      z-index: 10;
+      overflow: hidden;
+      display: none;
+    }
+
+    .info-panel-header {
+      background: var(--gradient-primary);
+      color: #fff;
+      padding: 16px 18px;
+      display: flex; align-items: flex-start; gap: 12px;
+    }
+
+    .info-panel-body { padding: 16px 18px; }
+
+    .info-row {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 0;
+      font-size: .84rem;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border);
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-row .label { color: var(--text-muted); font-size: .76rem; text-transform: uppercase; letter-spacing: .05em; min-width: 60px; }
+
+    /* Route panel */
+    .map-route-panel {
+      position: absolute;
+      bottom: 24px; right: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-xl);
+      padding: 18px;
+      width: 240px;
+      z-index: 10;
+      display: none;
+    }
+
+    /* Map controls */
+    .map-controls-panel {
+      position: absolute;
+      right: 16px; top: 50%; transform: translateY(-50%);
+      display: flex; flex-direction: column; gap: 8px;
+      z-index: 10;
+    }
+
+    .map-ctrl-btn {
+      width: 44px; height: 44px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .map-ctrl-btn:hover { background: var(--primary-lighter); transform: scale(1.08); }
+
+    /* Building legend */
+    .map-legend {
+      position: absolute;
+      top: 16px; left: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      box-shadow: var(--shadow-md);
+      z-index: 10;
+      font-size: .8rem;
+    }
+
+    .legend-item { display: flex; align-items: center; gap: 8px; padding: 3px 0; color: var(--text-secondary); }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    /* Location not available */
+    .no-location-banner {
+      position: absolute;
+      bottom: 80px; left: 50%; transform: translateX(-50%);
+      background: rgba(0,0,0,.75);
+      color: #fff;
+      padding: 8px 18px;
+      border-radius: var(--radius-full);
+      font-size: .82rem;
+      z-index: 10;
+      display: none;
+    }
+
+    /* Placeholder map (when API key not set) */
+    .map-placeholder {
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, #e0f2fe 0%, #bfdbfe 50%, #dbeafe 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 16px;
+      font-family: 'Inter', sans-serif;
+    }
+
+    [data-theme="dark"] .map-placeholder {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a, #0c4a6e);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .map-legend { display: none; }
+      .map-info-panel { width: calc(100% - 32px); left: 16px; }
+      .map-route-panel { display: none !important; }
+      .map-controls-panel { right: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════════
+       NAVBAR
+  ══════════════════════════════════════════════ -->
+  <nav class="navbar" id="navbar">
+    <div class="navbar-inner">
+      <div style="display:flex;align-items:center;gap:12px">
+        <a href="dashboard.html" class="btn btn-glass btn-sm">← Back</a>
+        <a href="index.html" class="navbar-brand">
+          <div class="brand-icon">🧭</div>
+          <span>CampusNav</span>
+        </a>
+      </div>
+
+      <ul class="navbar-links">
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="map.html" class="active">Map</a></li>
+        <li><a href="search.html">Search</a></li>
+        <li><a href="emergency.html">Emergency</a></li>
+      </ul>
+
+      <div class="navbar-actions">
+        <button class="theme-toggle" data-theme-toggle title="Toggle theme">🌙</button>
+        <a href="dashboard.html" class="btn btn-primary btn-sm">Dashboard</a>
+        <button class="hamburger" id="hamburger-btn"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile menu -->
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="dashboard.html">🏠 Dashboard</a>
+    <a href="map.html">🗺️ Map</a>
+    <a href="search.html">🔍 Search</a>
+    <a href="emergency.html">🚨 Emergency</a>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       MAP PAGE BODY
+  ══════════════════════════════════════════════ -->
+  <div class="map-page">
+    <div class="map-wrapper">
+
+      <!-- Google Map Container -->
+      <div id="map-container">
+        <!-- Placeholder shown until Google Maps loads -->
+        <div class="map-placeholder" id="map-placeholder">
+          <div style="font-size:5rem;animation:float 4s ease-in-out infinite">🗺️</div>
+          <div style="text-align:center">
+            <h2 style="color:var(--text-primary)">Interactive Campus Map</h2>
+            <p style="color:var(--text-muted);max-width:400px;margin:8px auto 24px">
+              Replace <strong>YOUR_GOOGLE_MAPS_API_KEY</strong> in this file with your actual
+              Google Maps API key to enable the interactive map.
+            </p>
+            <a href="https://console.cloud.google.com/" target="_blank" class="btn btn-primary">
+              Get API Key →
+            </a>
+          </div>
+
+          <!-- Simulated building markers -->
+          <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:600px;margin-top:20px">
+            <!-- populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Search Overlay ──────────────────────── -->
+      <div class="map-search-overlay">
+        <div class="map-search-card">
+          <div class="map-search-inner">
+            <input type="text" id="map-search-input"
+              placeholder="🔍 Search buildings, departments…"
+              autocomplete="off" />
+            <button class="btn btn-primary btn-sm" id="btn-my-location" title="My Location">📍</button>
+            <button class="btn btn-outline btn-sm" id="btn-clear-route" title="Clear Route" style="display:none">✕</button>
+          </div>
+          <div id="search-results"></div>
+        </div>
+      </div>
+
+      <!-- ── Legend ──────────────────────────────── -->
+      <div class="map-legend" data-animate>
+        <div style="font-weight:700;font-size:.82rem;margin-bottom:8px;color:var(--text-primary)">📍 Building Types</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#1d4ed8"></span> Academic</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#059669"></span> Facility</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#7c3aed"></span> Residential</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#16a34a"></span> Recreation</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#be185d"></span> Admin</div>
+      </div>
+
+      <!-- ── Map Controls ─────────────────────────── -->
+      <div class="map-controls-panel">
+        <button class="map-ctrl-btn" id="btn-zoom-in"  title="Zoom In">+</button>
+        <button class="map-ctrl-btn" id="btn-zoom-out" title="Zoom Out">−</button>
+        <button class="map-ctrl-btn" id="btn-center"   title="Center Map">⊙</button>
+        <button class="map-ctrl-btn" id="btn-satellite" title="Satellite View">🛰️</button>
+      </div>
+
+      <!-- ── Building Info Panel ──────────────────── -->
+      <div class="map-info-panel" id="info-panel">
+        <div class="info-panel-header">
+          <span style="font-size:2rem" id="ip-icon">🏛️</span>
+          <div>
+            <div style="font-weight:700;font-size:1rem" id="ip-name">Building</div>
+            <div style="opacity:.8;font-size:.82rem" id="ip-dept">Department</div>
+          </div>
+        </div>
+        <div class="info-panel-body">
+          <div class="info-row"><span class="label">Floors</span> <span id="ip-floors">—</span></div>
+          <div class="info-row"><span class="label">Hours</span>  <span id="ip-hours"  style="font-size:.8rem">—</span></div>
+          <div class="info-row"><span class="label">Contact</span><span id="ip-contact">—</span></div>
+
+          <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+            <a href="#" class="btn btn-primary btn-sm" id="ip-navigate" style="flex:1">🧭 Navigate</a>
+            <a href="#" class="btn btn-outline btn-sm" id="ip-details"  style="flex:1">ℹ️ Details</a>
+            <button class="btn btn-glass btn-sm" onclick="closeInfoPanel()">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Route Panel ───────────────────────────── -->
+      <div class="map-route-panel" id="route-panel">
+        <div style="font-weight:700;font-size:.95rem;margin-bottom:12px">🧭 Navigation</div>
+        <div class="info-row"><span class="label">To</span><span id="rp-dest" style="font-size:.85rem;font-weight:600">—</span></div>
+        <div style="display:flex;gap:16px;margin:12px 0">
+          <div style="text-align:center;flex:1">
+            <div style="font-size:1.4rem;font-weight:800;color:var(--primary)" id="rp-distance">—</div>
+            <div style="font-size:.75rem;color:var(--text-muted)">Distance</div>
+          </div>
+          <div style="text-align:center;flex:1">
+            <div style="font-size:1.4rem;font-weight:800;color:var(--success)" id="rp-time">—</div>
+            <div style="font-size:.75rem;color:var(--text-muted)">Walk Time</div>
+          </div>
+        </div>
+        <button class="btn btn-danger btn-full btn-sm" onclick="clearRoute()">✕ Cancel Route</button>
+      </div>
+
+      <!-- No location banner -->
+      <div class="no-location-banner" id="no-location-banner">
+        📍 Location access denied. Enable location for navigation.
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SCRIPTS
+  ══════════════════════════════════════════════ -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/map-config.js"></script>
+  <script src="js/utils.js"></script>
+
+  <!-- ⚠️ Replace YOUR_GOOGLE_MAPS_API_KEY with your actual key -->
+  <script>
+    // Attempt to load Google Maps; if API key is placeholder, show demo mode
+    const MAPS_API_KEY = 'YOUR_GOOGLE_MAPS_API_KEY';
+
+    if (MAPS_API_KEY !== 'YOUR_GOOGLE_MAPS_API_KEY') {
+      const script = document.createElement('script');
+      script.src   = `https://maps.googleapis.com/maps/api/js?key=${MAPS_API_KEY}&libraries=places,directions&callback=initGoogleMap`;
+      script.async = true;
+      document.head.appendChild(script);
+    } else {
+      // Demo mode — show placeholder with building cards
+      initDemoMap();
+    }
+  </script>
+
+  <script>
+    const { MapConfig, Utils } = window.CampusNav;
+    const { CAMPUS_BUILDINGS, CATEGORIES, CAMPUS_CENTER } = MapConfig;
+
+    let map = null;
+    let markers = [];
+    let directionsRenderer = null;
+    let currentInfoPanel   = null;
+    let userMarker         = null;
+    let selectedBuilding   = null;
+
+    // ── Demo Map (no API key) ──────────────────────
+    function initDemoMap() {
+      const placeholder = document.getElementById('map-placeholder');
+      const container   = placeholder.querySelector('div:last-child');
+
+      container.innerHTML = CAMPUS_BUILDINGS.map(b => {
+        const cat = CATEGORIES[b.category] || CATEGORIES.facility;
+        return `
+          <div onclick="showBuildingInfoById('${b.id}')"
+               style="display:flex;align-items:center;gap:8px;padding:10px 14px;
+                      background:rgba(255,255,255,.9);border-radius:12px;cursor:pointer;
+                      border:2px solid ${b.color}20;transition:all .2s;min-width:140px"
+               onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 8px 20px rgba(0,0,0,.15)'"
+               onmouseout="this.style.transform='';this.style.boxShadow=''">
+            <span style="font-size:1.3rem">${b.icon}</span>
+            <div>
+              <div style="font-weight:700;font-size:.82rem;color:#0f172a">${b.name}</div>
+              <div style="font-size:.7rem;color:#64748b">${cat.label}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Check for ?to= param
+      const params = new URLSearchParams(window.location.search);
+      if (params.has('to')) showBuildingInfoById(params.get('to'));
+    }
+
+    // ── Google Maps Init ───────────────────────────
+    function initGoogleMap() {
+      const placeholder = document.getElementById('map-placeholder');
+      if (placeholder) placeholder.style.display = 'none';
+
+      map = MapConfig.initMap('map-container');
+      markers = MapConfig.addBuildingMarkers(map, CAMPUS_BUILDINGS, onBuildingClick);
+
+      // Check for ?to= param (navigate directly to a building)
+      const params = new URLSearchParams(window.location.search);
+      if (params.has('to')) {
+        const building = MapConfig.getBuildingById(params.get('to'));
+        if (building) {
+          onBuildingClick(building);
+          map.setCenter({ lat: building.lat, lng: building.lng });
+          map.setZoom(19);
+        }
+      }
+
+      // Zoom controls
+      document.getElementById('btn-zoom-in').onclick    = () => map.setZoom(map.getZoom() + 1);
+      document.getElementById('btn-zoom-out').onclick   = () => map.setZoom(map.getZoom() - 1);
+      document.getElementById('btn-center').onclick     = () => { map.setCenter(CAMPUS_CENTER); map.setZoom(MapConfig.DEFAULT_ZOOM); };
+      document.getElementById('btn-satellite').onclick  = () => {
+        map.setMapTypeId(map.getMapTypeId() === 'roadmap' ? 'satellite' : 'roadmap');
+      };
+    }
+    window.initGoogleMap = initGoogleMap;
+
+    // ── Building Click Handler ─────────────────────
+    function onBuildingClick(building) {
+      selectedBuilding = building;
+      showInfoPanel(building);
+    }
+
+    function showInfoPanel(building) {
+      document.getElementById('ip-icon').textContent    = building.icon;
+      document.getElementById('ip-name').textContent    = building.name;
+      document.getElementById('ip-dept').textContent    = building.department;
+      document.getElementById('ip-floors').textContent  = `${building.floors} floor${building.floors > 1 ? 's' : ''}`;
+      document.getElementById('ip-hours').textContent   = building.hours.split('|')[0].trim();
+      document.getElementById('ip-contact').textContent = building.contact;
+      document.getElementById('ip-navigate').href       = `map.html?to=${building.id}`;
+      document.getElementById('ip-details').href        = `building.html?id=${building.id}`;
+      document.getElementById('ip-navigate').onclick    = (e) => {
+        e.preventDefault();
+        navigateToBuilding(building);
+      };
+      document.getElementById('info-panel').style.display = 'block';
+    }
+
+    function showBuildingInfoById(id) {
+      const b = MapConfig.getBuildingById(id);
+      if (b) showInfoPanel(b);
+    }
+    window.showBuildingInfoById = showBuildingInfoById;
+
+    function closeInfoPanel() { document.getElementById('info-panel').style.display = 'none'; }
+    window.closeInfoPanel = closeInfoPanel;
+
+    // ── Navigate to Building ───────────────────────
+    function navigateToBuilding(building) {
+      if (!map) {
+        // Demo mode
+        const dist = Math.floor(Math.random() * 400 + 100);
+        const time  = Math.ceil(dist / 84);
+        Utils.showToast(`Walking to ${building.name} · ${dist}m · ${time} min`, 'info', 5000);
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const origin = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          const dest   = { lat: building.lat, lng: building.lng };
+
+          // Show route panel
+          document.getElementById('rp-dest').textContent     = building.name;
+          document.getElementById('rp-distance').textContent = '—';
+          document.getElementById('rp-time').textContent     = '—';
+          document.getElementById('route-panel').style.display = 'block';
+          document.getElementById('btn-clear-route').style.display = 'block';
+
+          // Get directions
+          MapConfig.getDirections(map, origin, dest, (result) => {
+            if (result.success) {
+              const leg = result.result.routes[0].legs[0];
+              document.getElementById('rp-distance').textContent = leg.distance.text;
+              document.getElementById('rp-time').textContent     = leg.duration.text;
+              Utils.showToast(`Route found to ${building.name} 🧭`, 'success');
+            } else {
+              Utils.showToast('Could not calculate route. Try again.', 'warning');
+            }
+          });
+        },
+        () => {
+          // Fallback: use campus center as origin
+          const dist = MapConfig.calculateDistance(
+            CAMPUS_CENTER.lat, CAMPUS_CENTER.lng,
+            building.lat, building.lng
+          );
+          document.getElementById('rp-dest').textContent     = building.name;
+          document.getElementById('rp-distance').textContent = MapConfig.formatDistance(dist);
+          document.getElementById('rp-time').textContent     = MapConfig.estimateWalkTime(dist);
+          document.getElementById('route-panel').style.display = 'block';
+          document.getElementById('btn-clear-route').style.display = 'block';
+          document.getElementById('no-location-banner').style.display = 'block';
+          setTimeout(() => { document.getElementById('no-location-banner').style.display = 'none'; }, 4000);
+        }
+      );
+    }
+
+    function clearRoute() {
+      if (directionsRenderer) directionsRenderer.setMap(null);
+      document.getElementById('route-panel').style.display = 'none';
+      document.getElementById('btn-clear-route').style.display = 'none';
+    }
+    window.clearRoute = clearRoute;
+
+    // ── My Location ────────────────────────────────
+    document.getElementById('btn-my-location').addEventListener('click', () => {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const latlng = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          if (map) {
+            if (userMarker) userMarker.setMap(null);
+            userMarker = new google.maps.Marker({
+              position: latlng, map,
+              title: 'You are here',
+              icon: { path: google.maps.SymbolPath.CIRCLE, scale: 10,
+                fillColor: '#3b82f6', fillOpacity: 1,
+                strokeColor: '#fff', strokeWeight: 3 },
+            });
+            map.setCenter(latlng);
+            map.setZoom(18);
+          }
+          Utils.showToast('📍 Current location found!', 'success');
+        },
+        () => Utils.showToast('Could not access location. Please enable GPS.', 'warning')
+      );
+    });
+
+    // ── Search ─────────────────────────────────────
+    const searchInput   = document.getElementById('map-search-input');
+    const searchResults = document.getElementById('search-results');
+
+    searchInput.addEventListener('input', Utils.debounce((e) => {
+      const q = e.target.value.trim();
+      if (q.length < 2) { searchResults.classList.remove('open'); return; }
+
+      const results = MapConfig.searchBuildings(q).slice(0, 6);
+      if (!results.length) {
+        searchResults.innerHTML = '<div style="padding:14px 16px;color:var(--text-muted);font-size:.88rem">No buildings found.</div>';
+      } else {
+        searchResults.innerHTML = results.map(b => `
+          <div class="search-result-item" onclick="selectBuilding('${b.id}')">
+            <span class="result-icon">${b.icon}</span>
+            <div>
+              <div class="result-name">${b.name}</div>
+              <div class="result-dept">${b.department}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+      searchResults.classList.add('open');
+    }, 200));
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.map-search-overlay')) {
+        searchResults.classList.remove('open');
+      }
+    });
+
+    function selectBuilding(id) {
+      const building = MapConfig.getBuildingById(id);
+      if (!building) return;
+      searchInput.value = building.name;
+      searchResults.classList.remove('open');
+      showInfoPanel(building);
+
+      if (map) {
+        map.setCenter({ lat: building.lat, lng: building.lng });
+        map.setZoom(19);
+        // Trigger marker click
+        const markerObj = markers.find(m => m.building.id === id);
+        if (markerObj) google.maps.event.trigger(markerObj.marker, 'click');
+      }
+    }
+    window.selectBuilding = selectBuilding;
+  </script>
+</body>
+</html>

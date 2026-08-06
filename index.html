@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Navigation System — Find Your Way Around Campus</title>
+  <meta name="description" content="Navigate your university campus effortlessly. Find buildings, classrooms, labs, library, hostel, and more with interactive maps and real-time directions." />
+  <meta name="keywords" content="campus navigation, university map, building finder, campus map, student navigation" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Global Stylesheet -->
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <style>
+    /* ── Landing Page Specific Styles ─────────────── */
+
+    /* Animated hero particles */
+    .particles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .particle {
+      position: absolute;
+      width: 3px; height: 3px;
+      background: rgba(255,255,255,0.4);
+      border-radius: 50%;
+      animation: particleFloat linear infinite;
+    }
+
+    @keyframes particleFloat {
+      0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 1; }
+      100% { transform: translateY(-100px) scale(1); opacity: 0; }
+    }
+
+    /* Grid pattern overlay on hero */
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 50px 50px;
+      pointer-events: none;
+    }
+
+    /* Glowing map pin decoration */
+    .hero-pin-group {
+      position: absolute;
+      right: 5%;
+      top: 50%;
+      transform: translateY(-50%);
+      display: none;
+    }
+    @media (min-width: 1024px) { .hero-pin-group { display: block; } }
+
+    .hero-map-card {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 24px;
+      padding: 28px;
+      width: 320px;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .map-preview-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .map-preview-cell {
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.85);
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    /* Feature section */
+    .features-section { background: var(--bg-page); }
+    .features-section[data-theme="dark"] { background: var(--bg-section); }
+
+    /* Buildings scroll section */
+    .buildings-scroll {
+      display: flex;
+      gap: 20px;
+      overflow-x: auto;
+      padding-bottom: 20px;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .buildings-scroll::-webkit-scrollbar { display: none; }
+    .buildings-scroll .building-card { min-width: 260px; scroll-snap-align: start; }
+
+    /* About section */
+    .about-section { background: var(--bg-section); }
+
+    .about-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .about-stat-item {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .about-stat-item .number { font-size: 2rem; font-weight: 800; color: var(--primary); font-family: 'Poppins', sans-serif; }
+    .about-stat-item .label  { font-size: 0.82rem; color: var(--text-muted); }
+
+    /* Contact form section */
+    .contact-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-2xl);
+      padding: 48px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    @media (max-width: 768px) { .contact-card { padding: 28px 20px; } }
+
+    /* Scroll to top button */
+    #scroll-top {
+      position: fixed;
+      bottom: 32px; right: 32px;
+      width: 48px; height: 48px;
+      background: var(--gradient-primary);
+      color: #fff;
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+      box-shadow: var(--shadow-lg);
+      z-index: 100;
+      opacity: 0; transform: translateY(20px);
+      transition: var(--transition);
+      pointer-events: none;
+    }
+    #scroll-top.visible { opacity: 1; transform: none; pointer-events: auto; }
+
+    /* Announcement banner */
+    .banner {
+      background: var(--gradient-primary);
+      color: #fff;
+      text-align: center;
+      padding: 10px 24px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .banner a { color: #bfdbfe; text-decoration: underline; }
+  </style>
+</head>
+
+<body>
+  <!-- ── Announcement Banner ───────────────────── -->
+  <div class="banner">
+    🎓 Campus Navigation System is now live! &nbsp;·&nbsp;
+    <a href="login.html">Create your free account</a> and start exploring.
+    <button onclick="this.parentElement.remove()" style="float:right;color:rgba(255,255,255,0.7);font-size:1rem">✕</button>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       NAVBAR
+  ══════════════════════════════════════════════ -->
+  <nav class="navbar" id="navbar">
+    <div class="navbar-inner">
+      <!-- Brand -->
+      <a href="index.html" class="navbar-brand">
+        <div class="brand-icon">🧭</div>
+        <span>CampusNav</span>
+      </a>
+
+      <!-- Desktop Links -->
+      <ul class="navbar-links">
+        <li><a href="index.html" class="active">Home</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="map.html">Map</a></li>
+        <li><a href="#buildings">Buildings</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+
+      <!-- Actions -->
+      <div class="navbar-actions">
+        <button class="theme-toggle" data-theme-toggle title="Toggle theme">🌙</button>
+        <a href="login.html" class="btn btn-primary btn-sm">Login</a>
+      </div>
+
+      <!-- Hamburger -->
+      <button class="hamburger" id="hamburger-btn" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="index.html">🏠 Home</a>
+    <a href="#features">✨ Features</a>
+    <a href="map.html">🗺️ Map</a>
+    <a href="#buildings">🏛️ Buildings</a>
+    <a href="#about">ℹ️ About</a>
+    <a href="#contact">📧 Contact</a>
+    <a href="login.html" style="color:var(--primary);font-weight:700">🔐 Login</a>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       HERO SECTION
+  ══════════════════════════════════════════════ -->
+  <section class="hero" id="home">
+    <!-- Background -->
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+
+    <!-- Floating particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Main content -->
+    <div class="hero-content">
+      <div class="hero-text">
+        <div class="hero-badge">
+          📍 Smart Campus Navigation · Version 2.0
+        </div>
+
+        <h1>
+          Navigate Your<br/>
+          <span>Campus</span> with<br/>
+          Confidence
+        </h1>
+
+        <p>
+          Instantly find any building, classroom, lab, or facility.
+          Get real-time walking directions, distance estimates, and
+          building information — all in one place.
+        </p>
+
+        <div class="hero-actions">
+          <a href="login.html" class="btn btn-primary btn-xl" id="cta-start">
+            🧭 Start Navigation
+          </a>
+          <a href="map.html" class="btn btn-glass btn-xl" style="color:#fff;border-color:rgba(255,255,255,0.3)">
+            🗺️ Explore Map
+          </a>
+        </div>
+
+        <!-- Hero Stats -->
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <span class="number" data-count="10">0</span>
+            <span class="label">Buildings</span>
+          </div>
+          <div class="hero-stat">
+            <span class="number" data-count="2000">0</span>
+            <span class="label">Students</span>
+          </div>
+          <div class="hero-stat">
+            <span class="number" data-count="50">0</span>
+            <span class="label">Routes</span>
+          </div>
+          <div class="hero-stat">
+            <span class="number" data-count="24">0</span>
+            <span class="label">hrs Support</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating map card (desktop) -->
+      <div class="hero-pin-group">
+        <div class="hero-map-card">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+            <div style="width:36px;height:36px;background:rgba(6,182,212,0.3);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem">📍</div>
+            <div>
+              <div style="color:#fff;font-weight:700;font-size:0.95rem">Live Campus Map</div>
+              <div style="color:rgba(255,255,255,0.6);font-size:0.75rem">10 Buildings Mapped</div>
+            </div>
+          </div>
+
+          <div class="map-preview-grid">
+            <div class="map-preview-cell">💻 CSE Block</div>
+            <div class="map-preview-cell">⚙️ Mech Block</div>
+            <div class="map-preview-cell">📚 Library</div>
+            <div class="map-preview-cell">🍽️ Canteen</div>
+            <div class="map-preview-cell">🏠 Hostel</div>
+            <div class="map-preview-cell">🎭 Auditorium</div>
+          </div>
+
+          <div style="margin-top:14px;background:rgba(16,185,129,0.2);border-radius:10px;padding:10px;display:flex;align-items:center;gap:8px">
+            <span style="width:8px;height:8px;background:#10b981;border-radius:50%;display:inline-block;animation:pulse-green 2s infinite"></span>
+            <span style="color:rgba(255,255,255,0.85);font-size:0.8rem">Navigation Active</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       FEATURES SECTION
+  ══════════════════════════════════════════════ -->
+  <section class="section features-section" id="features">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-label">Why CampusNav</span>
+        <h2>Everything You Need to<br/><span class="text-gradient">Navigate Campus</span></h2>
+        <p>From interactive maps to emergency contacts — we've got you covered.</p>
+      </div>
+
+      <div class="grid-3" id="features-grid">
+        <!-- Features rendered by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       BUILDINGS SECTION
+  ══════════════════════════════════════════════ -->
+  <section class="section" id="buildings" style="background:var(--bg-section)">
+    <div class="container">
+      <div class="section-header" data-animate>
+        <span class="section-label">Campus Facilities</span>
+        <h2>Explore <span class="text-gradient">All Buildings</span></h2>
+        <p>Click any building to view details, get directions, and start navigation.</p>
+      </div>
+
+      <!-- Category Filters -->
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:36px" data-animate data-animate-delay="1">
+        <button class="btn btn-primary btn-sm cat-filter active" data-cat="all">All</button>
+        <button class="btn btn-outline btn-sm cat-filter" data-cat="academic">🏛️ Academic</button>
+        <button class="btn btn-outline btn-sm cat-filter" data-cat="facility">🏢 Facilities</button>
+        <button class="btn btn-outline btn-sm cat-filter" data-cat="residential">🏠 Residential</button>
+        <button class="btn btn-outline btn-sm cat-filter" data-cat="recreation">⚽ Recreation</button>
+        <button class="btn btn-outline btn-sm cat-filter" data-cat="admin">🏗️ Admin</button>
+      </div>
+
+      <div class="buildings-scroll" id="buildings-grid"></div>
+
+      <div style="text-align:center;margin-top:40px" data-animate>
+        <a href="search.html" class="btn btn-outline btn-lg">View All Buildings →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       HOW IT WORKS
+  ══════════════════════════════════════════════ -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header" data-animate>
+        <span class="section-label">Simple Steps</span>
+        <h2>How <span class="text-gradient">It Works</span></h2>
+        <p>Get from anywhere to anywhere on campus in just three easy steps.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card card-body" style="text-align:center" data-animate data-animate-delay="1">
+          <div style="width:70px;height:70px;background:var(--gradient-primary);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 20px;box-shadow:var(--shadow-glow)">🔐</div>
+          <div style="font-size:0.75rem;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Step 1</div>
+          <h3 style="font-size:1.2rem">Login to Your Account</h3>
+          <p style="font-size:0.9rem;margin-top:10px">Sign in as Student, Teacher, or Visitor. Use Google or email.</p>
+        </div>
+
+        <div class="card card-body" style="text-align:center" data-animate data-animate-delay="2">
+          <div style="width:70px;height:70px;background:var(--gradient-accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 20px;box-shadow:var(--shadow-glow-cyan)">🔍</div>
+          <div style="font-size:0.75rem;font-weight:700;color:var(--secondary);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Step 2</div>
+          <h3 style="font-size:1.2rem">Search Your Destination</h3>
+          <p style="font-size:0.9rem;margin-top:10px">Type any building name or browse the interactive campus map.</p>
+        </div>
+
+        <div class="card card-body" style="text-align:center" data-animate data-animate-delay="3">
+          <div style="width:70px;height:70px;background:var(--gradient-success);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 20px;box-shadow:0 0 20px rgba(16,185,129,.35)">🧭</div>
+          <div style="font-size:0.75rem;font-weight:700;color:var(--success);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Step 3</div>
+          <h3 style="font-size:1.2rem">Navigate & Arrive</h3>
+          <p style="font-size:0.9rem;margin-top:10px">Follow the walking route with distance and estimated time.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       ABOUT SECTION
+  ══════════════════════════════════════════════ -->
+  <section class="section about-section" id="about">
+    <div class="container">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center" class="about-grid">
+        <div data-animate>
+          <span class="section-label">About the System</span>
+          <h2>Built for the<br/><span class="text-gradient">Modern Campus</span></h2>
+          <p style="margin:20px 0">
+            Campus Navigation System is a comprehensive solution designed to help every person on campus
+            find their way easily. Whether you're a new student on your first day, a visiting lecturer,
+            or a parent on campus day — we make navigation effortless.
+          </p>
+          <p style="margin-bottom:28px">
+            With Google Maps integration, real-time building information, emergency contacts,
+            and an admin panel for campus staff — everything is at your fingertips.
+          </p>
+          <a href="login.html" class="btn btn-primary">Get Started Free →</a>
+        </div>
+
+        <div data-animate data-animate-delay="2">
+          <div class="about-stats">
+            <div class="about-stat-item">
+              <div class="number">10+</div>
+              <div class="label">Mapped Buildings</div>
+            </div>
+            <div class="about-stat-item">
+              <div class="number">50+</div>
+              <div class="label">Walking Routes</div>
+            </div>
+            <div class="about-stat-item">
+              <div class="number">3</div>
+              <div class="label">User Roles</div>
+            </div>
+            <div class="about-stat-item">
+              <div class="number">24/7</div>
+              <div class="label">Emergency Info</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       CONTACT SECTION
+  ══════════════════════════════════════════════ -->
+  <section class="section" id="contact">
+    <div class="container" style="max-width:700px">
+      <div class="section-header" data-animate>
+        <span class="section-label">Get in Touch</span>
+        <h2>Contact <span class="text-gradient">Us</span></h2>
+        <p>Have questions or suggestions? We'd love to hear from you.</p>
+      </div>
+
+      <div class="contact-card" data-animate>
+        <form id="contact-form">
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="c-name">Full Name</label>
+              <input type="text" id="c-name" class="form-control" placeholder="John Doe" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="c-email">Email Address</label>
+              <input type="email" id="c-email" class="form-control" placeholder="john@example.com" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="c-subject">Subject</label>
+            <input type="text" id="c-subject" class="form-control" placeholder="How can we help you?" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="c-message">Message</label>
+            <textarea id="c-message" class="form-control" placeholder="Tell us more..." rows="5" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full btn-lg">Send Message 📨</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════════════ -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">🧭 CampusNav</div>
+          <p class="footer-desc">Navigate your university campus with confidence using our intelligent campus navigation system.</p>
+        </div>
+        <div class="footer-col">
+          <h5>Navigation</h5>
+          <a href="index.html">Home</a>
+          <a href="map.html">Campus Map</a>
+          <a href="search.html">Search</a>
+          <a href="dashboard.html">Dashboard</a>
+        </div>
+        <div class="footer-col">
+          <h5>Campus</h5>
+          <a href="building.html?id=cse-block">CSE Block</a>
+          <a href="building.html?id=library">Library</a>
+          <a href="building.html?id=hostel">Hostel</a>
+          <a href="building.html?id=canteen">Canteen</a>
+        </div>
+        <div class="footer-col">
+          <h5>Support</h5>
+          <a href="emergency.html">Emergency</a>
+          <a href="feedback.html">Feedback</a>
+          <a href="login.html">Login / Register</a>
+          <a href="admin.html">Admin Panel</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2025 Campus Navigation System. All rights reserved.</span>
+        <span style="color:rgba(255,255,255,0.4)">Built with ❤️ for students</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scroll to Top -->
+  <button id="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top">↑</button>
+
+  <!-- ══════════════════════════════════════════════
+       SCRIPTS
+  ══════════════════════════════════════════════ -->
+  <!-- Firebase CDN (compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
+
+  <!-- App Modules -->
+  <script src="js/firebase-config.js"></script>
+  <script src="js/map-config.js"></script>
+  <script src="js/utils.js"></script>
+
+  <script>
+    // ── Features Data ──────────────────────────────────────
+    const FEATURES = [
+      { icon: '🗺️', title: 'Interactive Campus Map', desc: 'Full Google Maps integration with custom building markers, current location, and route display.' },
+      { icon: '🔍', title: 'Instant Search', desc: 'Search any building by name, department, or keyword and get instant results with details.' },
+      { icon: '🧭', title: 'Turn-by-Turn Directions', desc: 'Get precise walking directions with distance and estimated time between any two locations.' },
+      { icon: '🏛️', title: 'Building Information', desc: 'Complete details including floors, facilities, contact, opening hours, and location map.' },
+      { icon: '🚨', title: 'Emergency Contacts', desc: 'Quick access to security, medical, fire, administration, and hostel warden contacts.' },
+      { icon: '🌙', title: 'Dark & Light Mode', desc: 'Comfortable viewing in any lighting with automatic system theme detection.' },
+    ];
+
+    // Render features grid
+    document.getElementById('features-grid').innerHTML = FEATURES.map((f, i) => `
+      <div class="feature-card" data-animate data-animate-delay="${i % 3 + 1}">
+        <div class="feature-icon">${f.icon}</div>
+        <h3>${f.title}</h3>
+        <p>${f.desc}</p>
+      </div>
+    `).join('');
+
+    // ── Buildings Grid ─────────────────────────────────────
+    const buildings = window.CampusNav.MapConfig.CAMPUS_BUILDINGS;
+
+    function renderBuildings(list) {
+      const grid = document.getElementById('buildings-grid');
+      if (!list.length) {
+        grid.innerHTML = '<p style="color:var(--text-muted);padding:20px">No buildings in this category.</p>';
+        return;
+      }
+      const cats = window.CampusNav.MapConfig.CATEGORIES;
+      grid.innerHTML = list.map(b => {
+        const cat = cats[b.category] || cats.facility;
+        return `
+          <div class="building-card" onclick="window.location='building.html?id=${b.id}'">
+            <div class="building-card-img" style="background:linear-gradient(135deg, ${b.color}20, ${b.color}40)">
+              <span style="font-size:3.5rem">${b.icon}</span>
+            </div>
+            <div class="building-card-body">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px">
+                <h4>${b.name}</h4>
+                <span class="badge" style="background:${cat.bg};color:${cat.color};flex-shrink:0">${cat.label}</span>
+              </div>
+              <p>${b.department}</p>
+              <p style="font-size:0.8rem;margin-top:6px;color:var(--text-light)">🕐 ${b.hours.split('|')[0].trim()}</p>
+            </div>
+            <div class="building-card-footer">
+              <a href="building.html?id=${b.id}" class="btn btn-outline btn-sm" onclick="event.stopPropagation()">Details</a>
+              <a href="map.html?to=${b.id}" class="btn btn-primary btn-sm" onclick="event.stopPropagation()">Navigate 🧭</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    renderBuildings(buildings);
+
+    // Category filter
+    document.querySelectorAll('.cat-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cat-filter').forEach(b => {
+          b.classList.remove('active', 'btn-primary');
+          b.classList.add('btn-outline');
+        });
+        btn.classList.add('active', 'btn-primary');
+        btn.classList.remove('btn-outline');
+        const cat = btn.dataset.cat;
+        renderBuildings(window.CampusNav.MapConfig.getBuildingsByCategory(cat));
+      });
+    });
+
+    // ── Animated Counter ───────────────────────────────────
+    function animateCounter(el, target) {
+      const duration = 2000;
+      const start    = performance.now();
+      const update   = (now) => {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased    = 1 - (1 - progress) ** 3;
+        el.textContent = Math.floor(eased * target).toLocaleString();
+        if (progress < 1) requestAnimationFrame(update);
+        else el.textContent = target.toLocaleString();
+      };
+      requestAnimationFrame(update);
+    }
+
+    // Trigger counters when hero is visible
+    const counterEls = document.querySelectorAll('[data-count]');
+    const counterObs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          animateCounter(e.target, +e.target.dataset.count);
+          counterObs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.5 });
+    counterEls.forEach(el => counterObs.observe(el));
+
+    // ── Floating Particles ─────────────────────────────────
+    (function spawnParticles() {
+      const container = document.getElementById('particles');
+      if (!container) return;
+      for (let i = 0; i < 30; i++) {
+        const p  = document.createElement('div');
+        p.className = 'particle';
+        const size  = Math.random() * 4 + 2;
+        p.style.cssText = `
+          width:${size}px;height:${size}px;
+          left:${Math.random() * 100}%;
+          animation-duration:${Math.random() * 15 + 10}s;
+          animation-delay:${Math.random() * 15}s;
+          opacity:${Math.random() * 0.5 + 0.1};
+        `;
+        container.appendChild(p);
+      }
+    })();
+
+    // ── Contact Form ───────────────────────────────────────
+    document.getElementById('contact-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('[type=submit]');
+      btn.disabled = true;
+      btn.textContent = 'Sending…';
+      // Simulate send (or integrate with Firestore/EmailJS)
+      await new Promise(r => setTimeout(r, 1500));
+      window.CampusNav.Utils.showToast('Message sent! We\'ll get back to you soon. 📩', 'success');
+      e.target.reset();
+      btn.disabled = false;
+      btn.textContent = 'Send Message 📨';
+    });
+
+    // ── Scroll to Top Button ───────────────────────────────
+    const scrollTopBtn = document.getElementById('scroll-top');
+    window.addEventListener('scroll', () => {
+      scrollTopBtn.classList.toggle('visible', window.scrollY > 400);
+    }, { passive: true });
+
+    // ── About grid responsive ──────────────────────────────
+    if (window.innerWidth < 768) {
+      document.querySelector('.about-grid').style.gridTemplateColumns = '1fr';
+    }
+  </script>
+</body>
+</html>

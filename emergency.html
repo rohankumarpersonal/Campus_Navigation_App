@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emergency Contacts — Campus Navigation System</title>
+  <meta name="description" content="Quick access to campus emergency contacts including security, medical center, fire emergency, administration, and hostel warden." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚨</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <style>
+    /* Page header */
+    .emergency-header {
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 50%, #7f1d1d 100%);
+      padding: calc(var(--navbar-height) + 40px) 0 50px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .emergency-header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .emergency-header-content { position: relative; z-index: 1; }
+    .emergency-header h1 { color: #fff; margin-bottom: 10px; }
+    .emergency-header p  { color: rgba(255,255,255,.8); max-width: 480px; margin: 0 auto; }
+
+    /* SOS pulse ring */
+    .sos-icon {
+      width: 80px; height: 80px;
+      background: rgba(255,255,255,.15);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.5rem;
+      margin: 0 auto 20px;
+      position: relative;
+    }
+
+    .sos-icon::before, .sos-icon::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,.3);
+      animation: pulse-ring 2s ease-out infinite;
+    }
+
+    .sos-icon::after { animation-delay: 1s; }
+
+    /* Emergency cards grid */
+    .emergency-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    /* Emergency card extended */
+    .emg-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-2xl);
+      overflow: hidden;
+      transition: var(--transition-slow);
+      position: relative;
+    }
+
+    .emg-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-xl);
+    }
+
+    .emg-card-header {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      position: relative;
+    }
+
+    .emg-icon-wrap {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem;
+      position: relative;
+    }
+
+    .emg-card-body {
+      padding: 0 24px 24px;
+      text-align: center;
+    }
+
+    .emg-phone {
+      font-size: 1.4rem;
+      font-weight: 800;
+      font-family: 'Poppins', sans-serif;
+      display: block;
+      margin: 8px 0 16px;
+      letter-spacing: .02em;
+    }
+
+    .emg-desc { font-size: .88rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 20px; }
+
+    /* Tips section */
+    .tip-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--warning);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+
+    .tip-card h5 { margin-bottom: 6px; font-size: .92rem; }
+    .tip-card p  { font-size: .84rem; color: var(--text-muted); }
+
+    /* Important banner */
+    .important-banner {
+      background: linear-gradient(135deg, rgba(239,68,68,.15), rgba(220,38,38,.1));
+      border: 1px solid rgba(239,68,68,.3);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      margin-bottom: 40px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    [data-theme="dark"] .important-banner {
+      background: rgba(239,68,68,.1);
+    }
+
+    /* Glowing top border per card */
+    .emg-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+    }
+
+    .emg-card[data-type="security"]::before  { background: #1d4ed8; }
+    .emg-card[data-type="medical"]::before   { background: #059669; }
+    .emg-card[data-type="fire"]::before      { background: #dc2626; }
+    .emg-card[data-type="admin"]::before     { background: #7c3aed; }
+    .emg-card[data-type="warden"]::before    { background: #be185d; }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="navbar-inner">
+      <div style="display:flex;align-items:center;gap:12px">
+        <a href="dashboard.html" class="btn btn-glass btn-sm">← Dashboard</a>
+        <a href="index.html" class="navbar-brand">
+          <div class="brand-icon">🧭</div>
+          <span>CampusNav</span>
+        </a>
+      </div>
+      <ul class="navbar-links">
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="search.html">Search</a></li>
+        <li><a href="map.html">Map</a></li>
+        <li><a href="emergency.html" class="active">Emergency</a></li>
+      </ul>
+      <div class="navbar-actions">
+        <button class="theme-toggle" data-theme-toggle>🌙</button>
+        <button class="hamburger" id="hamburger-btn"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="dashboard.html">🏠 Dashboard</a>
+    <a href="search.html">🔍 Search</a>
+    <a href="map.html">🗺️ Map</a>
+    <a href="emergency.html">🚨 Emergency</a>
+  </div>
+
+  <!-- ── Page Header ────────────────────────────── -->
+  <div class="emergency-header">
+    <div class="container emergency-header-content">
+      <div class="sos-icon">🚨</div>
+      <h1>Emergency Contacts</h1>
+      <p>In case of any emergency on campus, use the quick-dial buttons below to reach the right team immediately.</p>
+    </div>
+  </div>
+
+  <!-- ── Content ────────────────────────────────── -->
+  <div style="padding:56px 0 80px;background:var(--bg-page)">
+    <div class="container">
+
+      <!-- Important banner -->
+      <div class="important-banner" data-animate>
+        <span style="font-size:2rem;flex-shrink:0">⚠️</span>
+        <div>
+          <h4 style="margin-bottom:4px;color:var(--danger)">In a Life-Threatening Emergency</h4>
+          <p style="font-size:.9rem">
+            Always call <strong>112</strong> (National Emergency) first for police/ambulance/fire.
+            Campus contacts are for campus-specific situations.
+          </p>
+          <a href="tel:112" class="btn btn-danger btn-sm" style="margin-top:10px;display:inline-flex">
+            📞 Call 112 — National Emergency
+          </a>
+        </div>
+      </div>
+
+      <!-- Emergency cards -->
+      <div class="emergency-grid" id="emergency-grid">
+        <!-- Loaded by JS -->
+        <div style="text-align:center;padding:40px;color:var(--text-muted);grid-column:1/-1">
+          <div class="spinner" style="margin:0 auto 12px"></div>
+          Loading emergency contacts…
+        </div>
+      </div>
+
+      <!-- Safety Tips -->
+      <div style="margin-top:60px" data-animate>
+        <h2 style="margin-bottom:8px">🛡️ Campus Safety Tips</h2>
+        <p style="margin-bottom:28px">Stay safe on campus with these important guidelines.</p>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px">
+          <div class="tip-card">
+            <h5>🔐 Keep Your ID Card Ready</h5>
+            <p>Always carry your student/staff ID card for campus access and identification during emergencies.</p>
+          </div>
+          <div class="tip-card">
+            <h5>📱 Save Emergency Numbers</h5>
+            <p>Save all campus emergency numbers in your phone. Share them with family members too.</p>
+          </div>
+          <div class="tip-card">
+            <h5>🚪 Know Your Nearest Exit</h5>
+            <p>Familiarize yourself with the nearest emergency exits in every building you frequent.</p>
+          </div>
+          <div class="tip-card">
+            <h5>🚒 Never Ignore Fire Alarms</h5>
+            <p>Always evacuate immediately when the fire alarm sounds. Never assume it's a drill.</p>
+          </div>
+          <div class="tip-card">
+            <h5>🌙 Travel in Groups at Night</h5>
+            <p>Avoid walking alone on campus at night. Use the buddy system or call security escort.</p>
+          </div>
+          <div class="tip-card">
+            <h5>📍 Report Suspicious Activity</h5>
+            <p>Report any suspicious person or activity to the security office immediately.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SCRIPTS -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/utils.js"></script>
+
+  <script>
+    const { DB, Utils } = window.CampusNav;
+
+    async function loadEmergencyContacts() {
+      const contacts = await DB.getEmergencyContacts();
+      const grid     = document.getElementById('emergency-grid');
+
+      const typeMap = {
+        security: 'security',
+        medical:  'medical',
+        fire:     'fire',
+        admin:    'admin',
+        warden:   'warden',
+      };
+
+      grid.innerHTML = contacts.map((c, i) => `
+        <div class="emg-card" data-type="${typeMap[c.id] || 'security'}" data-animate data-animate-delay="${i % 3 + 1}">
+          <div class="emg-card-header">
+            <div class="emg-icon-wrap" style="background:${c.bg || '#dbeafe'}">
+              <span>${c.icon}</span>
+            </div>
+            <h3 style="font-size:1.1rem">${c.title}</h3>
+          </div>
+          <div class="emg-card-body">
+            <a href="tel:${c.phone}" class="emg-phone" style="color:${c.color || 'var(--primary)'}">
+              📞 ${c.phone}
+            </a>
+            <p class="emg-desc">${c.description}</p>
+            <div style="display:flex;gap:10px;justify-content:center">
+              <a href="tel:${c.phone}" class="btn-call">📞 Call Now</a>
+              <a href="sms:${c.phone}" class="btn btn-outline btn-sm">💬 SMS</a>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      Utils.initScrollAnimations();
+    }
+
+    loadEmergencyContacts();
+  </script>
+</body>
+</html>

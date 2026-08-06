@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="page-title">Building Details — Campus Navigation System</title>
+  <meta name="description" id="page-desc" content="Detailed information about campus buildings including floor details, facilities, contact, and directions." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <style>
+    /* Building hero banner */
+    .building-hero {
+      padding-top: var(--navbar-height);
+      min-height: 320px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .building-hero-bg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12rem;
+      opacity: .15;
+    }
+
+    .building-hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.7) 100%);
+    }
+
+    .building-hero-content {
+      position: relative;
+      z-index: 1;
+      padding: 32px 40px;
+      color: #fff;
+    }
+
+    /* Breadcrumb */
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: .82rem;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .breadcrumb a { color: rgba(255,255,255,.7); transition: var(--transition); }
+    .breadcrumb a:hover { color: #fff; }
+    .breadcrumb .sep { color: rgba(255,255,255,.4); }
+    .breadcrumb .current { color: rgba(255,255,255,.9); }
+
+    /* Page layout */
+    .building-page {
+      padding: 48px 0 80px;
+      background: var(--bg-page);
+    }
+
+    .building-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 28px;
+    }
+
+    @media (max-width: 900px) { .building-grid { grid-template-columns: 1fr; } }
+
+    /* Info card */
+    .info-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+    }
+
+    .info-card-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      font-size: .95rem;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    /* Hours table */
+    .hours-table { width: 100%; font-size: .88rem; }
+    .hours-table tr td { padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .hours-table tr:last-child td { border-bottom: none; }
+    .hours-table .day { color: var(--text-muted); width: 80px; }
+
+    /* Floor indicator */
+    .floor-bar {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .floor-pill {
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      font-size: .8rem;
+      font-weight: 600;
+      background: var(--primary-lighter);
+      color: var(--primary);
+      border: 1px solid rgba(29,78,216,.2);
+    }
+
+    /* Facility tags */
+    .facility-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .facility-tag {
+      padding: 8px 16px;
+      background: var(--bg-section);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: .84rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* Related buildings */
+    .related-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+    .related-card:hover { background: var(--bg-section); transform: translateX(4px); }
+    .related-card .rel-icon { font-size: 1.5rem; }
+
+    /* CTA Banner */
+    .navigate-banner {
+      background: var(--gradient-primary);
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      color: #fff;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    /* Not found state */
+    .not-found-full {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 60vh;
+      text-align: center;
+      padding: 40px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="navbar-inner">
+      <div style="display:flex;align-items:center;gap:12px">
+        <a href="javascript:history.back()" class="btn btn-glass btn-sm">← Back</a>
+        <a href="index.html" class="navbar-brand">
+          <div class="brand-icon">🧭</div>
+          <span>CampusNav</span>
+        </a>
+      </div>
+      <ul class="navbar-links">
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="search.html">Search</a></li>
+        <li><a href="map.html">Map</a></li>
+      </ul>
+      <div class="navbar-actions">
+        <button class="theme-toggle" data-theme-toggle>🌙</button>
+        <button class="hamburger" id="hamburger-btn"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="dashboard.html">🏠 Dashboard</a>
+    <a href="search.html">🔍 Search</a>
+    <a href="map.html">🗺️ Map</a>
+  </div>
+
+  <!-- Content (populated by JS) -->
+  <div id="page-content">
+    <div class="not-found-full">
+      <div style="font-size:4rem;animation:spin 1s linear infinite">⏳</div>
+      <p style="margin-top:16px;color:var(--text-muted)">Loading building details…</p>
+    </div>
+  </div>
+
+  <!-- SCRIPTS -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/map-config.js"></script>
+  <script src="js/utils.js"></script>
+
+  <script>
+    const { MapConfig, Utils } = window.CampusNav;
+    const params   = new URLSearchParams(window.location.search);
+    const buildingId = params.get('id');
+
+    const building = buildingId ? MapConfig.getBuildingById(buildingId) : null;
+
+    if (!building) {
+      // Not found
+      document.getElementById('page-content').innerHTML = `
+        <div class="not-found-full" style="padding-top:calc(var(--navbar-height) + 40px)">
+          <span style="font-size:5rem">🏗️</span>
+          <h2 style="margin:20px 0 10px">Building Not Found</h2>
+          <p style="color:var(--text-muted);margin-bottom:28px">
+            The building "<strong>${buildingId || 'unknown'}</strong>" doesn't exist in our database.
+          </p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+            <a href="search.html" class="btn btn-primary">🔍 Search Buildings</a>
+            <a href="map.html"    class="btn btn-outline">🗺️ View Campus Map</a>
+          </div>
+        </div>
+      `;
+    } else {
+      // Render building details
+      const cat         = MapConfig.CATEGORIES[building.category] || MapConfig.CATEGORIES.facility;
+      const relBuildings = MapConfig.CAMPUS_BUILDINGS
+        .filter(b => b.id !== building.id && b.category === building.category)
+        .slice(0, 3);
+
+      // Update page title
+      document.getElementById('page-title').textContent = `${building.name} — CampusNav`;
+      document.getElementById('page-desc').content      = building.description;
+
+      // Floor labels
+      const floors = Array.from({length: building.floors}, (_, i) =>
+        i === 0 ? 'Ground Floor' :
+        i === 1 ? '1st Floor'    :
+        i === 2 ? '2nd Floor'    :
+        i === 3 ? '3rd Floor'    : `${i}th Floor`
+      );
+
+      document.getElementById('page-content').innerHTML = `
+        <!-- ── Hero Banner ── -->
+        <div class="building-hero" style="background:linear-gradient(135deg, ${building.color}33, ${building.color}55)">
+          <div class="building-hero-bg">${building.icon}</div>
+          <div class="building-hero-overlay"></div>
+          <div class="building-hero-content">
+            <div class="breadcrumb">
+              <a href="index.html">Home</a><span class="sep">›</span>
+              <a href="search.html">Buildings</a><span class="sep">›</span>
+              <span class="current">${building.name}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+              <span class="badge" style="background:${cat.bg};color:${cat.color}">${cat.label}</span>
+              <span style="color:rgba(255,255,255,.7);font-size:.85rem">🏗️ ${building.floors} Floors</span>
+            </div>
+            <h1 style="color:#fff;font-size:clamp(1.8rem,4vw,2.8rem);margin-bottom:6px">${building.fullName}</h1>
+            <p style="color:rgba(255,255,255,.8);font-size:1rem">${building.department}</p>
+          </div>
+        </div>
+
+        <!-- ── Page Body ── -->
+        <div class="building-page">
+          <div class="container">
+            <div class="building-grid">
+
+              <!-- Left Column -->
+              <div>
+
+                <!-- Navigate CTA -->
+                <div class="navigate-banner" data-animate>
+                  <div style="font-size:2.5rem;margin-bottom:10px">🧭</div>
+                  <h3 style="color:#fff;margin-bottom:8px">Get Directions to ${building.name}</h3>
+                  <p style="color:rgba(255,255,255,.8);font-size:.9rem;margin-bottom:20px">
+                    Start walking navigation with real-time distance and ETA.
+                  </p>
+                  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+                    <a href="map.html?to=${building.id}" class="btn btn-lg" style="background:#fff;color:var(--primary);font-weight:700">
+                      🗺️ Start Navigation
+                    </a>
+                    <a href="tel:${building.contact}" class="btn btn-glass btn-lg" style="color:#fff;border-color:rgba(255,255,255,.3)">
+                      📞 Call Building
+                    </a>
+                  </div>
+                </div>
+
+                <!-- Description -->
+                <div class="info-card" style="margin-bottom:20px" data-animate>
+                  <div class="info-card-header">ℹ️ About this Building</div>
+                  <div style="padding:20px 24px">
+                    <p style="line-height:1.7">${building.description}</p>
+                  </div>
+                </div>
+
+                <!-- Facilities -->
+                <div class="info-card" style="margin-bottom:20px" data-animate>
+                  <div class="info-card-header">🏢 Facilities & Amenities</div>
+                  <div style="padding:20px 24px">
+                    <div class="facility-tags">
+                      ${(building.facilities || []).map(f => `<div class="facility-tag">✓ ${f}</div>`).join('')}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Floor Details -->
+                <div class="info-card" data-animate>
+                  <div class="info-card-header">🏗️ Floor Information</div>
+                  <div style="padding:20px 24px">
+                    <p style="font-size:.88rem;color:var(--text-muted);margin-bottom:12px">
+                      This building has <strong>${building.floors} floors</strong> (including ground floor):
+                    </p>
+                    <div class="floor-bar">
+                      ${floors.map((f, i) => `
+                        <div class="floor-pill">${f}</div>
+                      `).join('')}
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Right Column -->
+              <div>
+
+                <!-- Contact & Hours -->
+                <div class="info-card" style="margin-bottom:20px" data-animate>
+                  <div class="info-card-header">📋 Contact & Hours</div>
+                  <div style="padding:20px 24px">
+                    <div style="display:flex;flex-direction:column;gap:14px">
+                      <div style="display:flex;gap:12px">
+                        <span style="font-size:1.3rem">📞</span>
+                        <div>
+                          <div style="font-size:.78rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em">Phone</div>
+                          <a href="tel:${building.contact}" style="font-weight:600;color:var(--primary)">${building.contact}</a>
+                        </div>
+                      </div>
+                      <div style="display:flex;gap:12px">
+                        <span style="font-size:1.3rem">🕐</span>
+                        <div>
+                          <div style="font-size:.78rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em">Opening Hours</div>
+                          <div style="font-size:.88rem;line-height:1.6;margin-top:4px">
+                            ${building.hours.split('|').map(h => `<div>${h.trim()}</div>`).join('')}
+                          </div>
+                        </div>
+                      </div>
+                      <div style="display:flex;gap:12px">
+                        <span style="font-size:1.3rem">📍</span>
+                        <div>
+                          <div style="font-size:.78rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em">Coordinates</div>
+                          <div style="font-size:.85rem;color:var(--text-secondary)">${building.lat.toFixed(4)}°N, ${building.lng.toFixed(4)}°E</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Map Thumbnail -->
+                <div class="info-card" style="margin-bottom:20px;overflow:hidden" data-animate>
+                  <div class="info-card-header">🗺️ Location on Map</div>
+                  <a href="map.html?to=${building.id}" style="display:block;text-decoration:none">
+                    <div style="height:180px;background:linear-gradient(135deg,#e0f2fe,#bfdbfe);
+                                display:flex;align-items:center;justify-content:center;position:relative;
+                                transition:var(--transition);"
+                         onmouseover="this.style.background='linear-gradient(135deg,#bfdbfe,#dbeafe)'"
+                         onmouseout="this.style.background='linear-gradient(135deg,#e0f2fe,#bfdbfe)'">
+                      <div style="text-align:center">
+                        <div style="font-size:3rem;margin-bottom:8px">${building.icon}</div>
+                        <div style="font-size:.85rem;font-weight:600;color:var(--text-primary)">${building.name}</div>
+                        <div style="font-size:.75rem;color:var(--text-muted)">Click to view on map</div>
+                      </div>
+                      <div style="position:absolute;bottom:10px;right:10px;background:var(--gradient-primary);color:#fff;
+                                  padding:6px 12px;border-radius:var(--radius-md);font-size:.78rem;font-weight:600">
+                        Open Map →
+                      </div>
+                    </div>
+                  </a>
+                </div>
+
+                <!-- Related Buildings -->
+                ${relBuildings.length ? `
+                <div class="info-card" data-animate>
+                  <div class="info-card-header">🏛️ Related Buildings</div>
+                  <div style="padding:16px 20px;display:flex;flex-direction:column;gap:10px">
+                    ${relBuildings.map(b => `
+                      <a href="building.html?id=${b.id}" class="related-card">
+                        <span class="rel-icon">${b.icon}</span>
+                        <div>
+                          <div style="font-weight:600;font-size:.9rem">${b.name}</div>
+                          <div style="font-size:.78rem;color:var(--text-muted)">${b.department}</div>
+                        </div>
+                        <span style="margin-left:auto;color:var(--text-muted)">→</span>
+                      </a>
+                    `).join('')}
+                  </div>
+                </div>
+                ` : ''}
+
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      Utils.initScrollAnimations();
+    }
+  </script>
+</body>
+</html>

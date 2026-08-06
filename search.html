@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Search Locations — Campus Navigation System</title>
+  <meta name="description" content="Search for any building, classroom, lab, or facility on campus. Get instant results with directions." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <style>
+    /* Search hero */
+    .search-hero {
+      background: var(--gradient-hero);
+      padding: calc(var(--navbar-height) + 48px) 0 60px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .search-hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 50px 50px;
+    }
+
+    .search-hero-content { position: relative; z-index: 1; text-align: center; }
+    .search-hero h1 { color: #fff; margin-bottom: 12px; }
+    .search-hero p  { color: rgba(255,255,255,.75); margin-bottom: 32px; }
+
+    /* Big Search Bar */
+    .big-search-bar {
+      display: flex;
+      gap: 0;
+      background: rgba(255,255,255,.97);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-xl), var(--shadow-glow);
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .big-search-bar input {
+      flex: 1;
+      padding: 18px 24px;
+      border: none;
+      outline: none;
+      font-size: 1.05rem;
+      background: none;
+      color: #0f172a;
+    }
+    .big-search-bar input::placeholder { color: #94a3b8; }
+    .big-search-bar .search-btn {
+      padding: 14px 28px;
+      background: var(--gradient-primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: .95rem;
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .big-search-bar .search-btn:hover { opacity: .9; }
+
+    /* Quick search chips */
+    .quick-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .quick-chip {
+      padding: 7px 16px;
+      background: rgba(255,255,255,.15);
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: var(--radius-full);
+      color: rgba(255,255,255,.9);
+      font-size: .82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .quick-chip:hover { background: rgba(255,255,255,.25); transform: translateY(-1px); }
+
+    /* Content area */
+    .search-content { padding: 48px 0 80px; }
+
+    /* Category filter row */
+    .cat-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+
+    /* Results grid */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    /* Result card */
+    .result-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      cursor: pointer;
+      transition: var(--transition-slow);
+    }
+
+    .result-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-xl);
+      border-color: var(--primary-light);
+    }
+
+    .result-card-img {
+      height: 140px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3rem;
+      position: relative;
+    }
+
+    .result-card-img .cat-badge {
+      position: absolute;
+      top: 12px; right: 12px;
+    }
+
+    .result-card-body { padding: 18px; }
+    .result-card-body h4 { font-size: 1rem; margin-bottom: 6px; }
+    .result-card-body .dept { font-size: .82rem; color: var(--text-muted); margin-bottom: 10px; }
+    .result-card-body .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .result-card-body .tag {
+      padding: 3px 10px;
+      background: var(--bg-section);
+      border-radius: var(--radius-full);
+      font-size: .72rem;
+      color: var(--text-muted);
+    }
+
+    .result-card-footer {
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+      display: flex; gap: 8px;
+    }
+
+    /* Not Found State */
+    .not-found {
+      text-align: center;
+      padding: 80px 24px;
+      display: none;
+    }
+
+    .not-found.visible { display: block; }
+
+    .not-found-icon { font-size: 5rem; margin-bottom: 20px; animation: float 4s ease-in-out infinite; display: block; }
+    .not-found h3 { font-size: 1.5rem; margin-bottom: 10px; }
+
+    /* Loading skeleton */
+    .skeleton {
+      background: linear-gradient(90deg, var(--border) 25%, var(--bg-section) 50%, var(--border) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: var(--radius-md);
+    }
+
+    /* Highlighted result (from navigation) */
+    .result-card.highlighted {
+      border-color: var(--primary);
+      box-shadow: var(--shadow-glow);
+    }
+
+    /* Sticky search bar on scroll */
+    .sticky-search {
+      position: sticky;
+      top: var(--navbar-height);
+      z-index: 100;
+      background: var(--bg-page);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+      display: none;
+    }
+
+    .sticky-search.visible { display: block; }
+
+    /* Sort dropdown */
+    .sort-row {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════════
+       NAVBAR
+  ══════════════════════════════════════════════ -->
+  <nav class="navbar" id="navbar">
+    <div class="navbar-inner">
+      <a href="index.html" class="navbar-brand">
+        <div class="brand-icon">🧭</div>
+        <span>CampusNav</span>
+      </a>
+
+      <ul class="navbar-links">
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="map.html">Map</a></li>
+        <li><a href="search.html" class="active">Search</a></li>
+        <li><a href="emergency.html">Emergency</a></li>
+        <li><a href="feedback.html">Feedback</a></li>
+      </ul>
+
+      <div class="navbar-actions">
+        <button class="theme-toggle" data-theme-toggle>🌙</button>
+        <a href="dashboard.html" class="btn btn-primary btn-sm">Dashboard</a>
+        <button class="hamburger" id="hamburger-btn"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="dashboard.html">🏠 Dashboard</a>
+    <a href="map.html">🗺️ Map</a>
+    <a href="search.html">🔍 Search</a>
+    <a href="emergency.html">🚨 Emergency</a>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SEARCH HERO
+  ══════════════════════════════════════════════ -->
+  <div class="search-hero">
+    <div class="container search-hero-content">
+      <span class="section-label" style="background:rgba(255,255,255,.15);color:#e0f2fe">Find Any Location</span>
+      <h1>Search Campus <span style="color:#7dd3fc">Buildings</span></h1>
+      <p>Search for classrooms, labs, offices, and facilities across campus.</p>
+
+      <!-- Search Bar -->
+      <form id="main-search-form">
+        <div class="big-search-bar">
+          <input type="text" id="main-search"
+            placeholder="Search buildings, departments, labs…"
+            autocomplete="off" value="" />
+          <button type="submit" class="search-btn">Search →</button>
+        </div>
+      </form>
+
+      <!-- Quick Chips -->
+      <div class="quick-chips">
+        <button class="quick-chip" data-q="CSE">💻 CSE Block</button>
+        <button class="quick-chip" data-q="Library">📚 Library</button>
+        <button class="quick-chip" data-q="Canteen">🍽️ Canteen</button>
+        <button class="quick-chip" data-q="Hostel">🏠 Hostel</button>
+        <button class="quick-chip" data-q="Auditorium">🎭 Auditorium</button>
+        <button class="quick-chip" data-q="Parking">🅿️ Parking</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky search (appears on scroll) -->
+  <div class="sticky-search" id="sticky-search">
+    <div class="container">
+      <form id="sticky-search-form" style="display:flex;gap:10px">
+        <div class="search-bar" style="flex:1">
+          <input type="text" id="sticky-search-input" placeholder="🔍 Search buildings…" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Search</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       RESULTS AREA
+  ══════════════════════════════════════════════ -->
+  <div class="search-content">
+    <div class="container">
+
+      <!-- Sort & Count Row -->
+      <div class="sort-row" data-animate>
+        <div>
+          <span id="results-count" style="font-weight:700;color:var(--primary)">10</span>
+          <span style="color:var(--text-muted);font-size:.9rem"> buildings found</span>
+          <span id="search-query-label" style="color:var(--text-muted);font-size:.9rem"></span>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <span style="font-size:.85rem;color:var(--text-muted)">Sort:</span>
+          <select class="form-control" id="sort-select" style="width:auto;padding:8px 12px">
+            <option value="name">Name A–Z</option>
+            <option value="category">Category</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Category Filters -->
+      <div class="cat-row" data-animate>
+        <button class="btn btn-primary btn-sm cat-btn" data-cat="all">All (10)</button>
+        <button class="btn btn-outline btn-sm cat-btn" data-cat="academic">🏛️ Academic</button>
+        <button class="btn btn-outline btn-sm cat-btn" data-cat="facility">🏢 Facility</button>
+        <button class="btn btn-outline btn-sm cat-btn" data-cat="residential">🏠 Residential</button>
+        <button class="btn btn-outline btn-sm cat-btn" data-cat="recreation">⚽ Recreation</button>
+        <button class="btn btn-outline btn-sm cat-btn" data-cat="admin">🏗️ Admin</button>
+      </div>
+
+      <!-- Not Found State -->
+      <div class="not-found" id="not-found">
+        <span class="not-found-icon">🔍</span>
+        <h3>Location Not Found</h3>
+        <p style="color:var(--text-muted);margin-bottom:24px">
+          We couldn't find a match for "<strong id="not-found-query"></strong>".<br/>
+          Try a different name or browse all buildings below.
+        </p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="resetSearch()">🔄 Show All Buildings</button>
+          <a href="map.html" class="btn btn-outline">🗺️ View on Map</a>
+        </div>
+      </div>
+
+      <!-- Results Grid -->
+      <div class="results-grid" id="results-grid"></div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SCRIPTS
+  ══════════════════════════════════════════════ -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/map-config.js"></script>
+  <script src="js/utils.js"></script>
+
+  <script>
+    const { MapConfig, Utils } = window.CampusNav;
+    const { CAMPUS_BUILDINGS, CATEGORIES, searchBuildings, getBuildingsByCategory } = MapConfig;
+
+    let allBuildings = [...CAMPUS_BUILDINGS];
+    let currentQuery = '';
+    let currentCat   = 'all';
+
+    // ── Read URL Params ────────────────────────────
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('q')) {
+      currentQuery = params.get('q');
+      document.getElementById('main-search').value = currentQuery;
+      document.getElementById('sticky-search-input').value = currentQuery;
+    }
+
+    // ── Render Buildings ───────────────────────────
+    function renderBuildings(list, query) {
+      const grid     = document.getElementById('results-grid');
+      const notFound = document.getElementById('not-found');
+      const countEl  = document.getElementById('results-count');
+      const queryLabel = document.getElementById('search-query-label');
+
+      if (query) queryLabel.textContent = ` for "${query}"`;
+      else       queryLabel.textContent = '';
+
+      countEl.textContent = list.length;
+
+      if (!list.length) {
+        grid.innerHTML = '';
+        notFound.classList.add('visible');
+        document.getElementById('not-found-query').textContent = query || '';
+        return;
+      }
+
+      notFound.classList.remove('visible');
+
+      grid.innerHTML = list.map((b, i) => {
+        const cat = CATEGORIES[b.category] || CATEGORIES.facility;
+        return `
+          <div class="result-card" data-animate data-animate-delay="${(i % 4) + 1}"
+               onclick="window.location='building.html?id=${b.id}'">
+            <div class="result-card-img"
+                 style="background:linear-gradient(135deg, ${b.color}15, ${b.color}30)">
+              <span style="font-size:3rem">${b.icon}</span>
+              <span class="cat-badge badge" style="background:${cat.bg};color:${cat.color}">${cat.label}</span>
+            </div>
+            <div class="result-card-body">
+              <h4>${highlightText(b.name, query)}</h4>
+              <div class="dept">${b.department}</div>
+              <div style="display:flex;align-items:center;gap:16px;font-size:.8rem;color:var(--text-muted);margin-bottom:10px">
+                <span>🏗️ ${b.floors} Floors</span>
+                <span>🕐 ${b.hours.split('|')[0].split(':')[0].trim()}</span>
+              </div>
+              <div class="tags">
+                ${(b.facilities || []).slice(0, 3).map(f => `<span class="tag">${f}</span>`).join('')}
+              </div>
+            </div>
+            <div class="result-card-footer">
+              <a href="building.html?id=${b.id}"
+                 class="btn btn-outline btn-sm"
+                 onclick="event.stopPropagation()" style="flex:1">ℹ️ Details</a>
+              <a href="map.html?to=${b.id}"
+                 class="btn btn-primary btn-sm"
+                 onclick="event.stopPropagation()" style="flex:1">🧭 Navigate</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Re-init animations for new elements
+      Utils.initScrollAnimations();
+    }
+
+    // Highlight search term in text
+    function highlightText(text, query) {
+      if (!query) return text;
+      const re = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+      return text.replace(re, '<mark style="background:#fef08a;border-radius:3px;padding:0 2px">$1</mark>');
+    }
+
+    // ── Search Logic ───────────────────────────────
+    function doSearch(query, cat) {
+      let results = cat && cat !== 'all'
+        ? getBuildingsByCategory(cat)
+        : [...CAMPUS_BUILDINGS];
+
+      if (query) {
+        results = results.filter(b => {
+          const q = query.toLowerCase();
+          return b.name.toLowerCase().includes(q)
+              || b.fullName.toLowerCase().includes(q)
+              || b.department.toLowerCase().includes(q)
+              || (b.keywords || []).some(k => k.includes(q));
+        });
+      }
+
+      // Sort
+      const sort = document.getElementById('sort-select').value;
+      if (sort === 'name') results.sort((a, b) => a.name.localeCompare(b.name));
+      else results.sort((a, b) => a.category.localeCompare(b.category));
+
+      renderBuildings(results, query);
+    }
+
+    function resetSearch() {
+      currentQuery = '';
+      document.getElementById('main-search').value = '';
+      document.getElementById('sticky-search-input').value = '';
+      doSearch('', currentCat);
+      window.history.pushState({}, '', 'search.html');
+    }
+    window.resetSearch = resetSearch;
+
+    // ── Form Submissions ───────────────────────────
+    document.getElementById('main-search-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      currentQuery = document.getElementById('main-search').value.trim();
+      doSearch(currentQuery, currentCat);
+      window.history.pushState({}, '', `search.html?q=${encodeURIComponent(currentQuery)}`);
+    });
+
+    document.getElementById('sticky-search-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      currentQuery = document.getElementById('sticky-search-input').value.trim();
+      document.getElementById('main-search').value = currentQuery;
+      doSearch(currentQuery, currentCat);
+    });
+
+    // Live search
+    document.getElementById('main-search').addEventListener('input', Utils.debounce((e) => {
+      currentQuery = e.target.value.trim();
+      doSearch(currentQuery, currentCat);
+    }, 250));
+
+    // ── Quick Chips ────────────────────────────────
+    document.querySelectorAll('.quick-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        currentQuery = chip.dataset.q;
+        document.getElementById('main-search').value = currentQuery;
+        doSearch(currentQuery, currentCat);
+        window.scrollTo({ top: document.querySelector('.search-content').offsetTop - 80, behavior: 'smooth' });
+      });
+    });
+
+    // ── Category Filter ────────────────────────────
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cat-btn').forEach(b => {
+          b.classList.remove('active', 'btn-primary');
+          b.classList.add('btn-outline');
+        });
+        btn.classList.add('active', 'btn-primary');
+        btn.classList.remove('btn-outline');
+        currentCat = btn.dataset.cat;
+        doSearch(currentQuery, currentCat);
+      });
+    });
+
+    // ── Sort ───────────────────────────────────────
+    document.getElementById('sort-select').addEventListener('change', () => doSearch(currentQuery, currentCat));
+
+    // ── Sticky search on scroll ────────────────────
+    const heroEl = document.querySelector('.search-hero');
+    const stickyEl = document.getElementById('sticky-search');
+    window.addEventListener('scroll', () => {
+      const heroBottom = heroEl.getBoundingClientRect().bottom;
+      stickyEl.classList.toggle('visible', heroBottom < 80);
+    }, { passive: true });
+
+    // ── Initial Render ─────────────────────────────
+    doSearch(currentQuery, currentCat);
+  </script>
+</body>
+</html>
