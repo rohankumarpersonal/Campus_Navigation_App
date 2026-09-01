@@ -18,13 +18,13 @@
 // ── Firebase Project Configuration ──────────────────────────
 // ⚠️  Replace ALL values below with your Firebase project config
 const firebaseConfig = {
-  apiKey: "REDACTED_API_KEY",
-  authDomain: "campusnavigation-app.firebaseapp.com",
-  projectId: "campusnavigation-app",
-  storageBucket: "campusnavigation-app.firebasestorage.app",
-  messagingSenderId: "512285596265",
-  appId: "1:512285596265:web:bd535f59ee51807c93e0f8",
-  measurementId: "G-8CMWH76MDJ"
+  apiKey: window.ENV ? window.ENV.FIREBASE_API_KEY : "YOUR_API_KEY",
+  authDomain: window.ENV ? window.ENV.FIREBASE_AUTH_DOMAIN : "YOUR_AUTH_DOMAIN",
+  projectId: window.ENV ? window.ENV.FIREBASE_PROJECT_ID : "YOUR_PROJECT_ID",
+  storageBucket: window.ENV ? window.ENV.FIREBASE_STORAGE_BUCKET : "YOUR_STORAGE_BUCKET",
+  messagingSenderId: window.ENV ? window.ENV.FIREBASE_MESSAGING_SENDER_ID : "YOUR_MESSAGING_SENDER_ID",
+  appId: window.ENV ? window.ENV.FIREBASE_APP_ID : "YOUR_APP_ID",
+  measurementId: window.ENV ? window.ENV.FIREBASE_MEASUREMENT_ID : "YOUR_MEASUREMENT_ID"
 };
 
 // ── Initialize Firebase App ──────────────────────────────────
