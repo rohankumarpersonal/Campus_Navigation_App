@@ -1,0 +1,59 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper Function: Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper Function: Check if the user has an 'admin' role in their user document
+    function isAdmin() {
+      return isAuthenticated() && 
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // 1. Users Collection
+    match /users/{userId} {
+      // Anyone authenticated can read user profiles (needed for displaying names in UI)
+      allow read: if isAuthenticated();
+      // Users can create/update their own profile
+      allow create: if request.auth.uid == userId;
+      // Users can update their own profile, or admins can update anyone's profile
+      allow update: if request.auth.uid == userId || isAdmin();
+      // Only admins can delete users
+      allow delete: if isAdmin();
+    }
+
+    // 2. Buildings Collection
+    match /buildings/{buildingId} {
+      // Anyone (even visitors) can read building data for the map
+      allow read: if true;
+      // Only admins can add, edit, or delete buildings
+      allow write: if isAdmin();
+    }
+
+    // 3. Feedback Collection
+    match /feedback/{feedbackId} {
+      // Anyone can submit feedback (we allow unauthenticated users if they provide an email)
+      allow create: if true;
+      // Only admins can read, update (e.g., mark as read), or delete feedback
+      allow read, update, delete: if isAdmin();
+    }
+
+    // 4. Emergency Contacts Collection
+    match /emergencyContacts/{contactId} {
+      // Anyone can read emergency contacts
+      allow read: if true;
+      // Only admins can modify emergency contacts
+      allow write: if isAdmin();
+    }
+
+    // 5. Saved Routes Collection
+    match /routes/{routeId} {
+      // Users can only create and read their own saved routes
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow read, update, delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+  }
+}

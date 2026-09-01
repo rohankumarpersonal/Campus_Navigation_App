@@ -186,9 +186,14 @@
       </ul>
 
       <!-- Actions -->
-      <div class="navbar-actions">
+      <div class="navbar-actions" id="navbar-actions-guest">
         <button class="theme-toggle" data-theme-toggle title="Toggle theme">🌙</button>
         <a href="login.html" class="btn btn-primary btn-sm">Login</a>
+      </div>
+
+      <div class="navbar-actions" id="navbar-actions-auth" style="display:none; align-items:center; gap:12px;">
+        <button class="theme-toggle" data-theme-toggle title="Toggle theme">🌙</button>
+        <a href="dashboard.html" class="btn btn-primary btn-sm">Dashboard</a>
       </div>
 
       <!-- Hamburger -->
@@ -483,10 +488,10 @@
         </div>
         <div class="footer-col">
           <h5>Campus</h5>
-          <a href="building.html?id=cse-block">CSE Block</a>
+          <a href="building.html?id=aryabhatta-building">Aryabhatta</a>
+          <a href="building.html?id=madushudan-building">Madushudan</a>
           <a href="building.html?id=library">Library</a>
-          <a href="building.html?id=hostel">Hostel</a>
-          <a href="building.html?id=canteen">Canteen</a>
+          <a href="building.html?id=cafeteria">Cafeteria</a>
         </div>
         <div class="footer-col">
           <h5>Support</h5>
@@ -519,6 +524,7 @@
   <script src="js/firebase-config.js"></script>
   <script src="js/map-config.js"></script>
   <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
 
   <script>
     // ── Features Data ──────────────────────────────────────
@@ -654,6 +660,30 @@
     window.addEventListener('scroll', () => {
       scrollTopBtn.classList.toggle('visible', window.scrollY > 400);
     }, { passive: true });
+
+    // ── Auth State Listener ──────────────────────────────
+    document.addEventListener('authStateChanged', (e) => {
+      const user = e.detail.user;
+      const guestActions = document.getElementById('navbar-actions-guest');
+      const authActions = document.getElementById('navbar-actions-auth');
+      const mobileLogin = document.querySelector('#mobile-menu a[href="login.html"]');
+
+      if (user) {
+        guestActions.style.display = 'none';
+        authActions.style.display = 'flex';
+        if (mobileLogin) {
+          mobileLogin.href = 'dashboard.html';
+          mobileLogin.innerHTML = '🏠 Dashboard';
+        }
+      } else {
+        guestActions.style.display = 'flex';
+        authActions.style.display = 'none';
+        if (mobileLogin) {
+          mobileLogin.href = 'login.html';
+          mobileLogin.innerHTML = '🔐 Login';
+        }
+      }
+    });
 
     // ── About grid responsive ──────────────────────────────
     if (window.innerWidth < 768) {

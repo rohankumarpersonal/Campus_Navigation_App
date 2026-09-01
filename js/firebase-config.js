@@ -18,13 +18,13 @@
 // ── Firebase Project Configuration ──────────────────────────
 // ⚠️  Replace ALL values below with your Firebase project config
 const firebaseConfig = {
-  apiKey:            "YOUR_API_KEY",
-  authDomain:        "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId:         "YOUR_PROJECT_ID",
-  storageBucket:     "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId:             "YOUR_APP_ID",
-  measurementId:     "YOUR_MEASUREMENT_ID"   // Optional: for Analytics
+  apiKey: "REDACTED_API_KEY",
+  authDomain: "campusnavigation-app.firebaseapp.com",
+  projectId: "campusnavigation-app",
+  storageBucket: "campusnavigation-app.firebasestorage.app",
+  messagingSenderId: "512285596265",
+  appId: "1:512285596265:web:bd535f59ee51807c93e0f8",
+  measurementId: "G-8CMWH76MDJ"
 };
 
 // ── Initialize Firebase App ──────────────────────────────────
@@ -34,8 +34,8 @@ if (!firebase.apps || firebase.apps.length === 0) {
 }
 
 // ── Firebase Service References ──────────────────────────────
-const auth    = firebase.auth();          // Authentication
-const db      = firebase.firestore();     // Firestore Database
+const auth = firebase.auth();          // Authentication
+const db = firebase.firestore();     // Firestore Database
 const storage = firebase.storage();       // Cloud Storage
 
 // ── Firestore Settings ───────────────────────────────────────
@@ -59,19 +59,19 @@ googleProvider.setCustomParameters({ prompt: 'select_account' });
 
 // ── Firestore Collection References ──────────────────────────
 const COLLECTIONS = {
-  USERS:     'users',
+  USERS: 'users',
   BUILDINGS: 'buildings',
-  ROUTES:    'routes',
-  FEEDBACK:  'feedback',
+  ROUTES: 'routes',
+  FEEDBACK: 'feedback',
   EMERGENCY: 'emergencyContacts'
 };
 
 // Export for use in other modules (window scope since no bundler)
 window.CampusNav = window.CampusNav || {};
-window.CampusNav.auth            = auth;
-window.CampusNav.db              = db;
-window.CampusNav.storage         = storage;
-window.CampusNav.googleProvider  = googleProvider;
-window.CampusNav.COLLECTIONS     = COLLECTIONS;
+window.CampusNav.auth = auth;
+window.CampusNav.db = db;
+window.CampusNav.storage = storage;
+window.CampusNav.googleProvider = googleProvider;
+window.CampusNav.COLLECTIONS = COLLECTIONS;
 
 console.log('[Firebase] Initialized successfully ✓');

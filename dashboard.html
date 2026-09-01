@@ -255,11 +255,11 @@
       <a href="map.html"       class="sidebar-link"><span class="icon">🗺️</span> Campus Map</a>
 
       <span class="sidebar-section-label">Campus</span>
-      <a href="building.html?id=cse-block"   class="sidebar-link"><span class="icon">💻</span> CSE Block</a>
-      <a href="building.html?id=library"     class="sidebar-link"><span class="icon">📚</span> Library</a>
-      <a href="building.html?id=canteen"     class="sidebar-link"><span class="icon">🍽️</span> Canteen</a>
-      <a href="building.html?id=hostel"      class="sidebar-link"><span class="icon">🏠</span> Hostel</a>
-      <a href="building.html?id=auditorium"  class="sidebar-link"><span class="icon">🎭</span> Auditorium</a>
+      <a href="building.html?id=aryabhatta-building" class="sidebar-link"><span class="icon">💻</span> Aryabhatta</a>
+      <a href="building.html?id=library"             class="sidebar-link"><span class="icon">📚</span> Library</a>
+      <a href="building.html?id=canteen"             class="sidebar-link"><span class="icon">🍽️</span> Canteen</a>
+      <a href="building.html?id=hostel"              class="sidebar-link"><span class="icon">🏠</span> Hostel</a>
+      <a href="building.html?id=gym"                 class="sidebar-link"><span class="icon">🏋️</span> Gym</a>
 
       <span class="sidebar-section-label">Support</span>
       <a href="emergency.html" class="sidebar-link"><span class="icon">🚨</span> Emergency</a>
@@ -313,7 +313,7 @@
         <div class="stat-card" data-animate data-animate-delay="1">
           <div class="stat-icon" style="background:linear-gradient(135deg,#dbeafe,#bfdbfe)">🏛️</div>
           <div>
-            <div class="stat-number">10</div>
+            <div class="stat-number">13</div>
             <div class="stat-label">Buildings</div>
             <div class="stat-trend up">↑ All Mapped</div>
           </div>
@@ -384,7 +384,7 @@
               <div class="mini-map-placeholder">
                 <div style="font-size:4rem;margin-bottom:12px;animation:float 4s ease-in-out infinite">🗺️</div>
                 <p style="font-weight:600;color:var(--text-secondary)">Interactive Campus Map</p>
-                <p style="font-size:.85rem;color:var(--text-muted);margin:8px 0 20px">10 Buildings · Walking Routes · Live Directions</p>
+                <p style="font-size:.85rem;color:var(--text-muted);margin:8px 0 20px">13 Buildings · Walking Routes · Live Directions</p>
                 <a href="map.html" class="btn btn-primary">🧭 Launch Map</a>
               </div>
             </div>
@@ -408,15 +408,15 @@
           <div class="weather-widget" data-animate>
             <div style="display:flex;justify-content:space-between;align-items:flex-start">
               <div>
-                <div style="font-size:.78rem;opacity:.7;text-transform:uppercase;letter-spacing:.08em">Campus Weather</div>
-                <div style="font-size:2.5rem;font-weight:800;margin:4px 0">28°C</div>
-                <div style="opacity:.8;font-size:.9rem">Partly Cloudy ⛅</div>
+                <div id="weather-label" style="font-size:.78rem;opacity:.7;text-transform:uppercase;letter-spacing:.08em">Campus Weather</div>
+                <div id="weather-temp" style="font-size:2.5rem;font-weight:800;margin:4px 0">--°C</div>
+                <div id="weather-desc" style="opacity:.8;font-size:.9rem">Loading...</div>
               </div>
-              <div style="font-size:3rem;opacity:.7">⛅</div>
+              <div id="weather-icon" style="font-size:3rem;opacity:.7">⛅</div>
             </div>
             <div style="display:flex;gap:16px;margin-top:16px;font-size:.8rem;opacity:.75">
-              <span>💧 Humidity: 65%</span>
-              <span>🌬️ Wind: 12 km/h</span>
+              <span id="weather-humidity">💧 Humidity: --%</span>
+              <span id="weather-wind">🌬️ Wind: -- km/h</span>
             </div>
           </div>
 
@@ -493,6 +493,9 @@
 
       // Load recent activity (simulated)
       renderRecentActivity();
+
+      // Fetch live weather
+      fetchWeather();
     }
 
     // ── Buildings List ─────────────────────────────
@@ -526,6 +529,44 @@
           <a href="tel:${c.phone}" class="btn-call btn btn-sm">📞 Call</a>
         </div>
       `).join('');
+    }
+
+    // ── Weather API Integration ────────────────────
+    async function fetchWeather() {
+      try {
+        // Using Open-Meteo API (Free, no API key required)
+        const lat = MapConfig.CAMPUS_CENTER.lat;
+        const lng = MapConfig.CAMPUS_CENTER.lng;
+        
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code`);
+        if (!res.ok) throw new Error('Weather API failed');
+        const data = await res.json();
+        
+        const current = data.current;
+        let icon = '⛅', desc = 'Partly Cloudy';
+        
+        // Basic WMO Code mapping
+        const code = current.weather_code;
+        if (code === 0) { icon = '☀️'; desc = 'Clear sky'; }
+        else if (code <= 3) { icon = '⛅'; desc = 'Partly cloudy'; }
+        else if (code <= 48) { icon = '🌫️'; desc = 'Foggy'; }
+        else if (code <= 55) { icon = '🌦️'; desc = 'Drizzle'; }
+        else if (code <= 65) { icon = '🌧️'; desc = 'Rain'; }
+        else if (code <= 77) { icon = '❄️'; desc = 'Snow'; }
+        else { icon = '⛈️'; desc = 'Thunderstorm'; }
+
+        document.getElementById('weather-temp').textContent = `${Math.round(current.temperature_2m)}°C`;
+        document.getElementById('weather-desc').textContent = desc;
+        document.getElementById('weather-icon').textContent = icon;
+        document.getElementById('weather-humidity').textContent = `💧 Humidity: ${current.relative_humidity_2m}%`;
+        document.getElementById('weather-wind').textContent = `🌬️ Wind: ${current.wind_speed_10m} km/h`;
+        
+        const labelEl = document.getElementById('weather-label');
+        if (labelEl) labelEl.textContent = 'CUTM Bhubaneswar';
+      } catch (err) {
+        console.error('Weather fetch error:', err);
+        document.getElementById('weather-desc').textContent = 'Weather unavailable';
+      }
     }
 
     // ── Recent Activity ────────────────────────────

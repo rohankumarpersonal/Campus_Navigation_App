@@ -1,17 +1,26 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Campus Map — Campus Navigation System</title>
-  <meta name="description" content="Interactive campus map with building markers, walking directions, and real-time navigation. Find any building on campus." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>" />
+  <meta name="description"
+    content="Interactive campus map with building markers, walking directions, and real-time navigation. Find any building on campus." />
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700&display=swap"
+    rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
 
   <style>
-    html, body { height: 100%; overflow: hidden; }
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+    }
 
     /* Full-screen map layout */
     .map-page {
@@ -29,14 +38,16 @@
     }
 
     #map-container {
-      width: 100%; height: 100%;
+      width: 100%;
+      height: 100%;
       background: #e8eaf6;
     }
 
     /* Floating search overlay */
     .map-search-overlay {
       position: absolute;
-      top: 16px; left: 50%;
+      top: 16px;
+      left: 50%;
       transform: translateX(-50%);
       width: min(580px, calc(100% - 32px));
       z-index: 10;
@@ -51,7 +62,11 @@
       box-shadow: var(--shadow-xl);
     }
 
-    .map-search-inner { display: flex; gap: 10px; }
+    .map-search-inner {
+      display: flex;
+      gap: 10px;
+    }
+
     .map-search-inner input {
       flex: 1;
       padding: 12px 16px;
@@ -63,7 +78,11 @@
       color: var(--text-primary);
       transition: var(--transition);
     }
-    .map-search-inner input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(29,78,216,.12); }
+
+    .map-search-inner input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, .12);
+    }
 
     /* Search results dropdown */
     #search-results {
@@ -76,25 +95,50 @@
       margin-top: 8px;
       display: none;
     }
-    #search-results.open { display: block; animation: slideDown .2s ease; }
+
+    #search-results.open {
+      display: block;
+      animation: slideDown .2s ease;
+    }
 
     .search-result-item {
-      display: flex; align-items: center; gap: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
       padding: 12px 16px;
       cursor: pointer;
       border-bottom: 1px solid var(--border);
       transition: var(--transition);
     }
-    .search-result-item:last-child { border-bottom: none; }
-    .search-result-item:hover { background: var(--bg-section); }
-    .search-result-item .result-icon { font-size: 1.3rem; flex-shrink: 0; }
-    .search-result-item .result-name { font-weight: 600; font-size: .9rem; }
-    .search-result-item .result-dept { font-size: .78rem; color: var(--text-muted); }
+
+    .search-result-item:last-child {
+      border-bottom: none;
+    }
+
+    .search-result-item:hover {
+      background: var(--bg-section);
+    }
+
+    .search-result-item .result-icon {
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+
+    .search-result-item .result-name {
+      font-weight: 600;
+      font-size: .9rem;
+    }
+
+    .search-result-item .result-dept {
+      font-size: .78rem;
+      color: var(--text-muted);
+    }
 
     /* Info panel */
     .map-info-panel {
       position: absolute;
-      bottom: 24px; left: 16px;
+      bottom: 24px;
+      left: 16px;
       background: var(--bg-card);
       backdrop-filter: blur(16px);
       border: 1px solid var(--border);
@@ -111,25 +155,42 @@
       background: var(--gradient-primary);
       color: #fff;
       padding: 16px 18px;
-      display: flex; align-items: flex-start; gap: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
     }
 
-    .info-panel-body { padding: 16px 18px; }
+    .info-panel-body {
+      padding: 16px 18px;
+    }
 
     .info-row {
-      display: flex; align-items: center; gap: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
       padding: 6px 0;
       font-size: .84rem;
       color: var(--text-secondary);
       border-bottom: 1px solid var(--border);
     }
-    .info-row:last-child { border-bottom: none; }
-    .info-row .label { color: var(--text-muted); font-size: .76rem; text-transform: uppercase; letter-spacing: .05em; min-width: 60px; }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .info-row .label {
+      color: var(--text-muted);
+      font-size: .76rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      min-width: 60px;
+    }
 
     /* Route panel */
     .map-route-panel {
       position: absolute;
-      bottom: 24px; right: 16px;
+      bottom: 24px;
+      right: 16px;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius-xl);
@@ -143,28 +204,40 @@
     /* Map controls */
     .map-controls-panel {
       position: absolute;
-      right: 16px; top: 50%; transform: translateY(-50%);
-      display: flex; flex-direction: column; gap: 8px;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
       z-index: 10;
     }
 
     .map-ctrl-btn {
-      width: 44px; height: 44px;
+      width: 44px;
+      height: 44px;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       box-shadow: var(--shadow-md);
-      display: flex; align-items: center; justify-content: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       font-size: 1.1rem;
       cursor: pointer;
       transition: var(--transition);
     }
-    .map-ctrl-btn:hover { background: var(--primary-lighter); transform: scale(1.08); }
+
+    .map-ctrl-btn:hover {
+      background: var(--primary-lighter);
+      transform: scale(1.08);
+    }
 
     /* Building legend */
     .map-legend {
       position: absolute;
-      top: 16px; left: 16px;
+      top: 16px;
+      left: 16px;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
@@ -174,14 +247,28 @@
       font-size: .8rem;
     }
 
-    .legend-item { display: flex; align-items: center; gap: 8px; padding: 3px 0; color: var(--text-secondary); }
-    .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 0;
+      color: var(--text-secondary);
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
 
     /* Location not available */
     .no-location-banner {
       position: absolute;
-      bottom: 80px; left: 50%; transform: translateX(-50%);
-      background: rgba(0,0,0,.75);
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, .75);
       color: #fff;
       padding: 8px 18px;
       border-radius: var(--radius-full);
@@ -192,9 +279,13 @@
 
     /* Placeholder map (when API key not set) */
     .map-placeholder {
-      width: 100%; height: 100%;
+      width: 100%;
+      height: 100%;
       background: linear-gradient(135deg, #e0f2fe 0%, #bfdbfe 50%, #dbeafe 100%);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       gap: 16px;
       font-family: 'Inter', sans-serif;
     }
@@ -205,13 +296,26 @@
 
     /* Responsive */
     @media (max-width: 768px) {
-      .map-legend { display: none; }
-      .map-info-panel { width: calc(100% - 32px); left: 16px; }
-      .map-route-panel { display: none !important; }
-      .map-controls-panel { right: 8px; }
+      .map-legend {
+        display: none;
+      }
+
+      .map-info-panel {
+        width: calc(100% - 32px);
+        left: 16px;
+      }
+
+      .map-route-panel {
+        display: none !important;
+      }
+
+      .map-controls-panel {
+        right: 8px;
+      }
     }
   </style>
 </head>
+
 <body>
 
   <!-- ══════════════════════════════════════════════
@@ -283,11 +387,11 @@
       <div class="map-search-overlay">
         <div class="map-search-card">
           <div class="map-search-inner">
-            <input type="text" id="map-search-input"
-              placeholder="🔍 Search buildings, departments…"
+            <input type="text" id="map-search-input" placeholder="🔍 Search buildings, departments…"
               autocomplete="off" />
             <button class="btn btn-primary btn-sm" id="btn-my-location" title="My Location">📍</button>
-            <button class="btn btn-outline btn-sm" id="btn-clear-route" title="Clear Route" style="display:none">✕</button>
+            <button class="btn btn-outline btn-sm" id="btn-clear-route" title="Clear Route"
+              style="display:none">✕</button>
           </div>
           <div id="search-results"></div>
         </div>
@@ -295,7 +399,8 @@
 
       <!-- ── Legend ──────────────────────────────── -->
       <div class="map-legend" data-animate>
-        <div style="font-weight:700;font-size:.82rem;margin-bottom:8px;color:var(--text-primary)">📍 Building Types</div>
+        <div style="font-weight:700;font-size:.82rem;margin-bottom:8px;color:var(--text-primary)">📍 Building Types
+        </div>
         <div class="legend-item"><span class="legend-dot" style="background:#1d4ed8"></span> Academic</div>
         <div class="legend-item"><span class="legend-dot" style="background:#059669"></span> Facility</div>
         <div class="legend-item"><span class="legend-dot" style="background:#7c3aed"></span> Residential</div>
@@ -305,9 +410,9 @@
 
       <!-- ── Map Controls ─────────────────────────── -->
       <div class="map-controls-panel">
-        <button class="map-ctrl-btn" id="btn-zoom-in"  title="Zoom In">+</button>
+        <button class="map-ctrl-btn" id="btn-zoom-in" title="Zoom In">+</button>
         <button class="map-ctrl-btn" id="btn-zoom-out" title="Zoom Out">−</button>
-        <button class="map-ctrl-btn" id="btn-center"   title="Center Map">⊙</button>
+        <button class="map-ctrl-btn" id="btn-center" title="Center Map">⊙</button>
         <button class="map-ctrl-btn" id="btn-satellite" title="Satellite View">🛰️</button>
       </div>
 
@@ -322,12 +427,13 @@
         </div>
         <div class="info-panel-body">
           <div class="info-row"><span class="label">Floors</span> <span id="ip-floors">—</span></div>
-          <div class="info-row"><span class="label">Hours</span>  <span id="ip-hours"  style="font-size:.8rem">—</span></div>
+          <div class="info-row"><span class="label">Hours</span> <span id="ip-hours" style="font-size:.8rem">—</span>
+          </div>
           <div class="info-row"><span class="label">Contact</span><span id="ip-contact">—</span></div>
 
           <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
             <a href="#" class="btn btn-primary btn-sm" id="ip-navigate" style="flex:1">🧭 Navigate</a>
-            <a href="#" class="btn btn-outline btn-sm" id="ip-details"  style="flex:1">ℹ️ Details</a>
+            <a href="#" class="btn btn-outline btn-sm" id="ip-details" style="flex:1">ℹ️ Details</a>
             <button class="btn btn-glass btn-sm" onclick="closeInfoPanel()">✕</button>
           </div>
         </div>
@@ -336,7 +442,8 @@
       <!-- ── Route Panel ───────────────────────────── -->
       <div class="map-route-panel" id="route-panel">
         <div style="font-weight:700;font-size:.95rem;margin-bottom:12px">🧭 Navigation</div>
-        <div class="info-row"><span class="label">To</span><span id="rp-dest" style="font-size:.85rem;font-weight:600">—</span></div>
+        <div class="info-row"><span class="label">To</span><span id="rp-dest"
+            style="font-size:.85rem;font-weight:600">—</span></div>
         <div style="display:flex;gap:16px;margin:12px 0">
           <div style="text-align:center;flex:1">
             <div style="font-size:1.4rem;font-weight:800;color:var(--primary)" id="rp-distance">—</div>
@@ -372,11 +479,11 @@
   <!-- ⚠️ Replace YOUR_GOOGLE_MAPS_API_KEY with your actual key -->
   <script>
     // Attempt to load Google Maps; if API key is placeholder, show demo mode
-    const MAPS_API_KEY = 'YOUR_GOOGLE_MAPS_API_KEY';
+    const MAPS_API_KEY = 'REDACTED_MAPS_KEY';
 
     if (MAPS_API_KEY !== 'YOUR_GOOGLE_MAPS_API_KEY') {
       const script = document.createElement('script');
-      script.src   = `https://maps.googleapis.com/maps/api/js?key=${MAPS_API_KEY}&libraries=places,directions&callback=initGoogleMap`;
+      script.src = `https://maps.googleapis.com/maps/api/js?key=${MAPS_API_KEY}&libraries=places,directions&callback=initGoogleMap`;
       script.async = true;
       document.head.appendChild(script);
     } else {
@@ -392,14 +499,14 @@
     let map = null;
     let markers = [];
     let directionsRenderer = null;
-    let currentInfoPanel   = null;
-    let userMarker         = null;
-    let selectedBuilding   = null;
+    let currentInfoPanel = null;
+    let userMarker = null;
+    let selectedBuilding = null;
 
     // ── Demo Map (no API key) ──────────────────────
     function initDemoMap() {
       const placeholder = document.getElementById('map-placeholder');
-      const container   = placeholder.querySelector('div:last-child');
+      const container = placeholder.querySelector('div:last-child');
 
       container.innerHTML = CAMPUS_BUILDINGS.map(b => {
         const cat = CATEGORIES[b.category] || CATEGORIES.facility;
@@ -444,10 +551,10 @@
       }
 
       // Zoom controls
-      document.getElementById('btn-zoom-in').onclick    = () => map.setZoom(map.getZoom() + 1);
-      document.getElementById('btn-zoom-out').onclick   = () => map.setZoom(map.getZoom() - 1);
-      document.getElementById('btn-center').onclick     = () => { map.setCenter(CAMPUS_CENTER); map.setZoom(MapConfig.DEFAULT_ZOOM); };
-      document.getElementById('btn-satellite').onclick  = () => {
+      document.getElementById('btn-zoom-in').onclick = () => map.setZoom(map.getZoom() + 1);
+      document.getElementById('btn-zoom-out').onclick = () => map.setZoom(map.getZoom() - 1);
+      document.getElementById('btn-center').onclick = () => { map.setCenter(CAMPUS_CENTER); map.setZoom(MapConfig.DEFAULT_ZOOM); };
+      document.getElementById('btn-satellite').onclick = () => {
         map.setMapTypeId(map.getMapTypeId() === 'roadmap' ? 'satellite' : 'roadmap');
       };
     }
@@ -460,15 +567,15 @@
     }
 
     function showInfoPanel(building) {
-      document.getElementById('ip-icon').textContent    = building.icon;
-      document.getElementById('ip-name').textContent    = building.name;
-      document.getElementById('ip-dept').textContent    = building.department;
-      document.getElementById('ip-floors').textContent  = `${building.floors} floor${building.floors > 1 ? 's' : ''}`;
-      document.getElementById('ip-hours').textContent   = building.hours.split('|')[0].trim();
+      document.getElementById('ip-icon').textContent = building.icon;
+      document.getElementById('ip-name').textContent = building.name;
+      document.getElementById('ip-dept').textContent = building.department;
+      document.getElementById('ip-floors').textContent = `${building.floors} floor${building.floors > 1 ? 's' : ''}`;
+      document.getElementById('ip-hours').textContent = building.hours.split('|')[0].trim();
       document.getElementById('ip-contact').textContent = building.contact;
-      document.getElementById('ip-navigate').href       = `map.html?to=${building.id}`;
-      document.getElementById('ip-details').href        = `building.html?id=${building.id}`;
-      document.getElementById('ip-navigate').onclick    = (e) => {
+      document.getElementById('ip-navigate').href = `map.html?to=${building.id}`;
+      document.getElementById('ip-details').href = `building.html?id=${building.id}`;
+      document.getElementById('ip-navigate').onclick = (e) => {
         e.preventDefault();
         navigateToBuilding(building);
       };
@@ -489,7 +596,7 @@
       if (!map) {
         // Demo mode
         const dist = Math.floor(Math.random() * 400 + 100);
-        const time  = Math.ceil(dist / 84);
+        const time = Math.ceil(dist / 84);
         Utils.showToast(`Walking to ${building.name} · ${dist}m · ${time} min`, 'info', 5000);
         return;
       }
@@ -497,12 +604,12 @@
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           const origin = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-          const dest   = { lat: building.lat, lng: building.lng };
+          const dest = { lat: building.lat, lng: building.lng };
 
           // Show route panel
-          document.getElementById('rp-dest').textContent     = building.name;
+          document.getElementById('rp-dest').textContent = building.name;
           document.getElementById('rp-distance').textContent = '—';
-          document.getElementById('rp-time').textContent     = '—';
+          document.getElementById('rp-time').textContent = '—';
           document.getElementById('route-panel').style.display = 'block';
           document.getElementById('btn-clear-route').style.display = 'block';
 
@@ -511,7 +618,7 @@
             if (result.success) {
               const leg = result.result.routes[0].legs[0];
               document.getElementById('rp-distance').textContent = leg.distance.text;
-              document.getElementById('rp-time').textContent     = leg.duration.text;
+              document.getElementById('rp-time').textContent = leg.duration.text;
               Utils.showToast(`Route found to ${building.name} 🧭`, 'success');
             } else {
               Utils.showToast('Could not calculate route. Try again.', 'warning');
@@ -524,9 +631,9 @@
             CAMPUS_CENTER.lat, CAMPUS_CENTER.lng,
             building.lat, building.lng
           );
-          document.getElementById('rp-dest').textContent     = building.name;
+          document.getElementById('rp-dest').textContent = building.name;
           document.getElementById('rp-distance').textContent = MapConfig.formatDistance(dist);
-          document.getElementById('rp-time').textContent     = MapConfig.estimateWalkTime(dist);
+          document.getElementById('rp-time').textContent = MapConfig.estimateWalkTime(dist);
           document.getElementById('route-panel').style.display = 'block';
           document.getElementById('btn-clear-route').style.display = 'block';
           document.getElementById('no-location-banner').style.display = 'block';
@@ -552,9 +659,11 @@
             userMarker = new google.maps.Marker({
               position: latlng, map,
               title: 'You are here',
-              icon: { path: google.maps.SymbolPath.CIRCLE, scale: 10,
+              icon: {
+                path: google.maps.SymbolPath.CIRCLE, scale: 10,
                 fillColor: '#3b82f6', fillOpacity: 1,
-                strokeColor: '#fff', strokeWeight: 3 },
+                strokeColor: '#fff', strokeWeight: 3
+              },
             });
             map.setCenter(latlng);
             map.setZoom(18);
@@ -566,7 +675,7 @@
     });
 
     // ── Search ─────────────────────────────────────
-    const searchInput   = document.getElementById('map-search-input');
+    const searchInput = document.getElementById('map-search-input');
     const searchResults = document.getElementById('search-results');
 
     searchInput.addEventListener('input', Utils.debounce((e) => {
@@ -614,4 +723,5 @@
     window.selectBuilding = selectBuilding;
   </script>
 </body>
+
 </html>
