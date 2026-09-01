@@ -41,7 +41,7 @@
       const result = await auth.signInWithEmailAndPassword(email, password);
       return { success: true, user: result.user };
     } catch (error) {
-      return { success: false, error: _humanizeError(error.code) };
+      return { success: false, error: _humanizeError(error) };
     }
   }
 
@@ -68,7 +68,7 @@
 
       return { success: true, user };
     } catch (error) {
-      return { success: false, error: _humanizeError(error.code) };
+      return { success: false, error: _humanizeError(error) };
     }
   }
 
@@ -99,7 +99,7 @@
 
       return { success: true, user };
     } catch (error) {
-      return { success: false, error: _humanizeError(error.code) };
+      return { success: false, error: _humanizeError(error) };
     }
   }
 
@@ -121,7 +121,7 @@
       await auth.sendPasswordResetEmail(email);
       return { success: true };
     } catch (error) {
-      return { success: false, error: _humanizeError(error.code) };
+      return { success: false, error: _humanizeError(error) };
     }
   }
 
@@ -141,7 +141,9 @@
   }
 
   // ── Error Code → Human Message ───────────────────────────────
-  function _humanizeError(code) {
+  function _humanizeError(error) {
+    console.error('[Auth Error]', error);
+    const code = error.code || '';
     const messages = {
       'auth/user-not-found':         'No account found with this email.',
       'auth/wrong-password':         'Incorrect password. Please try again.',
@@ -153,8 +155,9 @@
       'auth/popup-closed-by-user':   'Sign-in popup was closed. Please try again.',
       'auth/cancelled-popup-request':'Only one sign-in popup allowed at a time.',
       'auth/invalid-credential':     'Invalid credentials. Please check and try again.',
+      'auth/operation-not-allowed':  'Email/Password sign-in is not enabled in Firebase Console.',
     };
-    return messages[code] || 'An error occurred. Please try again.';
+    return messages[code] || error.message || 'An error occurred. Please try again.';
   }
 
   // ── Export to Global Namespace ───────────────────────────────
