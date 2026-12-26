@@ -231,6 +231,7 @@
     <a href="map.html">🗺️ Map</a>
     <a href="search.html">🔍 Search</a>
     <a href="emergency.html">🚨 Emergency</a>
+    <a href="feedback.html">💬 Feedback</a>
   </div>
 
   <!-- ══════════════════════════════════════════════
@@ -300,7 +301,7 @@
 
       <!-- Category Filters -->
       <div class="cat-row" data-animate>
-        <button class="btn btn-primary btn-sm cat-btn" data-cat="all">All (10)</button>
+        <button class="btn btn-primary btn-sm cat-btn" data-cat="all" id="cat-all-btn">All</button>
         <button class="btn btn-outline btn-sm cat-btn" data-cat="academic">🏛️ Academic</button>
         <button class="btn btn-outline btn-sm cat-btn" data-cat="facility">🏢 Facility</button>
         <button class="btn btn-outline btn-sm cat-btn" data-cat="residential">🏠 Residential</button>
@@ -390,8 +391,8 @@
               <h4>${highlightText(b.name, query)}</h4>
               <div class="dept">${b.department}</div>
               <div style="display:flex;align-items:center;gap:16px;font-size:.8rem;color:var(--text-muted);margin-bottom:10px">
-                <span>🏗️ ${b.floors} Floors</span>
-                <span>🕐 ${b.hours.split('|')[0].split(':')[0].trim()}</span>
+                <span>🏗️ ${b.floors > 0 ? `${b.floors} Floors` : 'Open-air'}</span>
+                <span>🕐 ${b.hours.split('|')[0].trim()}</span>
               </div>
               <div class="tags">
                 ${(b.facilities || []).slice(0, 3).map(f => `<span class="tag">${f}</span>`).join('')}
@@ -417,7 +418,7 @@
     function highlightText(text, query) {
       if (!query) return text;
       const re = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-      return text.replace(re, '<mark style="background:#fef08a;border-radius:3px;padding:0 2px">$1</mark>');
+      return text.replace(re, '<mark style="background:#fef08a;color:#0f172a;border-radius:3px;padding:0 2px">$1</mark>');
     }
 
     // ── Search Logic ───────────────────────────────
@@ -510,6 +511,8 @@
     }, { passive: true });
 
     // ── Initial Render ─────────────────────────────
+    const allBtn = document.getElementById('cat-all-btn');
+    if (allBtn) allBtn.textContent = `All (${CAMPUS_BUILDINGS.length})`;
     doSearch(currentQuery, currentCat);
   </script>
 </body>

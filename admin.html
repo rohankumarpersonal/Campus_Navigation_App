@@ -63,6 +63,7 @@
     .admin-main {
       flex: 1;
       margin-left: 240px;
+      padding-top: var(--navbar-height);
       background: var(--bg-page);
       min-height: 100vh;
     }
@@ -98,6 +99,13 @@
     /* Stats grid */
     .admin-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 32px; }
     @media (max-width: 900px) { .admin-stats { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) {
+      .admin-navbar { padding: 0 12px; }
+      .admin-navbar-brand { font-size: 0.95rem; }
+      .admin-navbar-brand .badge-admin { display: none; }
+      .admin-tab { padding: 20px 16px; }
+    }
+    @media (max-width: 480px) { .admin-stats { grid-template-columns: 1fr; } }
 
     /* Confirm delete */
     .confirm-overlay {
@@ -301,22 +309,22 @@
       <p style="color:var(--text-muted);font-size:.9rem;margin-bottom:32px">System configuration and preferences.</p>
       <div class="card card-body" style="max-width:560px">
         <div class="form-group">
-          <label class="form-label">Campus Name</label>
-          <input type="text" class="form-control" value="Campus Navigation System" />
+          <label class="form-label" for="setting-campus-name">Campus Name</label>
+          <input type="text" id="setting-campus-name" class="form-control" value="Campus Navigation System" />
         </div>
         <div class="form-group">
-          <label class="form-label">Campus Center Latitude</label>
-          <input type="number" class="form-control" value="17.3850" step="0.0001" />
+          <label class="form-label" for="setting-lat">Campus Center Latitude</label>
+          <input type="number" id="setting-lat" class="form-control" value="20.1752" step="0.0001" />
         </div>
         <div class="form-group">
-          <label class="form-label">Campus Center Longitude</label>
-          <input type="number" class="form-control" value="78.4867" step="0.0001" />
+          <label class="form-label" for="setting-lng">Campus Center Longitude</label>
+          <input type="number" id="setting-lng" class="form-control" value="85.7066" step="0.0001" />
         </div>
         <div class="form-group">
-          <label class="form-label">Default Map Zoom Level</label>
-          <input type="number" class="form-control" value="17" min="10" max="22" />
+          <label class="form-label" for="setting-zoom">Default Map Zoom Level</label>
+          <input type="number" id="setting-zoom" class="form-control" value="17" min="10" max="22" />
         </div>
-        <button class="btn btn-primary" onclick="window.CampusNav.Utils.showToast('Settings saved!','success')">Save Settings</button>
+        <button class="btn btn-primary" id="save-settings-btn">Save Settings</button>
       </div>
     </div>
 
@@ -332,7 +340,7 @@
         <button class="modal-close" onclick="closeModal()">✕</button>
       </div>
       <div class="modal-body">
-        <form id="building-form">
+        <form id="building-form" onsubmit="event.preventDefault(); saveBuilding();">
           <input type="hidden" id="edit-building-id" value="" />
 
           <div class="field-row">
@@ -501,7 +509,7 @@
               <td>
                 <div style="display:flex;gap:6px">
                   <button class="action-btn edit"   onclick="openEditBuilding('${b.id}')">✏️ Edit</button>
-                  <button class="action-btn delete"  onclick="confirmDelete('${b.id}','${b.name}')">🗑️ Delete</button>
+                  <button class="action-btn delete" data-id="${b.id}" data-name="${(b.name || '').replace(/"/g, '&quot;')}" onclick="confirmDelete(this.dataset.id, this.dataset.name)">🗑️ Delete</button>
                 </div>
               </td>
             </tr>
@@ -732,6 +740,40 @@
     document.getElementById('admin-logout').addEventListener('click', async () => {
       await Auth.signOut();
       window.location.href = 'login.html';
+    });
+
+    // ── Settings Persistence ───────────────────────
+    const SETTINGS_KEY = 'campus_nav_settings';
+    try {
+      const savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
+      if (savedSettings) {
+        if (savedSettings.name) document.getElementById('setting-campus-name').value = savedSettings.name;
+        if (savedSettings.lat)  document.getElementById('setting-lat').value = savedSettings.lat;
+        if (savedSettings.lng)  document.getElementById('setting-lng').value = savedSettings.lng;
+        if (savedSettings.zoom) document.getElementById('setting-zoom').value = savedSettings.zoom;
+      }
+    } catch (_) {}
+
+    document.getElementById('save-settings-btn').addEventListener('click', () => {
+      const settings = {
+        name: document.getElementById('setting-campus-name').value.trim(),
+        lat:  parseFloat(document.getElementById('setting-lat').value),
+        lng:  parseFloat(document.getElementById('setting-lng').value),
+        zoom: parseInt(document.getElementById('setting-zoom').value, 10),
+      };
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      Utils.showToast('Settings saved!', 'success');
+    });
+
+    // ── Modal Keyboard & Backdrop Close ────────────
+    document.getElementById('building-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'building-modal') closeModal();
+    });
+    document.getElementById('confirm-overlay').addEventListener('click', (e) => {
+      if (e.target.id === 'confirm-overlay') closeConfirm();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { closeModal(); closeConfirm(); }
     });
 
     window.switchPanel  = switchPanel;

@@ -12,7 +12,7 @@
 
   <style>
     /* ── Login Page Layout ──────────────────────── */
-    body { min-height: 100vh; display: flex; overflow: hidden; }
+    body { min-height: 100vh; display: flex; overflow-x: hidden; }
 
     /* Left panel — decorative */
     .auth-left {
@@ -89,15 +89,16 @@
     .auth-right {
       width: 520px;
       flex-shrink: 0;
+      min-height: 100vh;
       overflow-y: auto;
       background: var(--bg-page);
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
       padding: 48px 48px;
     }
 
-    .auth-form-wrapper { width: 100%; max-width: 400px; }
+    .auth-form-wrapper { width: 100%; max-width: 400px; margin: auto 0; }
 
     .auth-header { margin-bottom: 32px; }
     .auth-header h2 { font-size: 1.8rem; margin-bottom: 6px; }
@@ -211,10 +212,10 @@
       </div>
 
       <!-- Role Selector Tabs -->
-      <div class="tab-bar" id="role-tabs">
-        <button class="tab-btn active" data-role="student">🎓 Student</button>
-        <button class="tab-btn" data-role="teacher">👨‍🏫 Teacher</button>
-        <button class="tab-btn" data-role="visitor">👤 Visitor</button>
+      <div class="tab-bar" id="role-tabs" role="tablist" aria-label="Select user role">
+        <button class="tab-btn active" data-role="student" role="tab" aria-selected="true">🎓 Student</button>
+        <button class="tab-btn" data-role="teacher" role="tab" aria-selected="false">👨‍🏫 Teacher</button>
+        <button class="tab-btn" data-role="visitor" role="tab" aria-selected="false">👤 Visitor</button>
       </div>
 
       <!-- Main / Register Toggle -->
@@ -253,7 +254,7 @@
             <div class="input-group password-group">
               <span class="input-icon">🔒</span>
               <input type="password" id="signin-password" class="form-control" placeholder="Enter your password" autocomplete="current-password" required style="padding-right:44px" />
-              <button type="button" class="password-toggle" onclick="togglePassword('signin-password', this)">👁️</button>
+              <button type="button" class="password-toggle" aria-label="Toggle password visibility" onclick="togglePassword('signin-password', this)">👁️</button>
             </div>
           </div>
 
@@ -295,7 +296,7 @@
             <div class="input-group password-group">
               <span class="input-icon">🔒</span>
               <input type="password" id="reg-password" class="form-control" placeholder="Min. 6 characters" autocomplete="new-password" required minlength="6" style="padding-right:44px" />
-              <button type="button" class="password-toggle" onclick="togglePassword('reg-password', this)">👁️</button>
+              <button type="button" class="password-toggle" aria-label="Toggle password visibility" onclick="togglePassword('reg-password', this)">👁️</button>
             </div>
           </div>
 
@@ -367,8 +368,12 @@
     // ── Role Tabs ──────────────────────────────────
     document.querySelectorAll('#role-tabs .tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('#role-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('#role-tabs .tab-btn').forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
         btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
         selectedRole = btn.dataset.role;
       });
     });
@@ -486,19 +491,42 @@
     });
 
     // ── Google Sign In / Register ──────────────────
-    async function googleAuth() {
+    let authInProgress = false;
+
+    async function googleAuth(e) {
       clearError();
+      const btn = e && e.currentTarget;
+      authInProgress = true;
+      if (btn) {
+        btn.disabled = true;
+        btn.dataset.origHtml = btn.innerHTML;
+        btn.textContent = 'Signing in with Google…';
+      }
+
       const result = await Auth.signInWithGoogle(selectedRole);
-      if (result.success) {
+
+      if (result.success || Auth.getCurrentUser()) {
         Utils.showToast('Signed in with Google ✓', 'success');
-        setTimeout(handleSuccess, 600);
+        handleSuccess();
       } else {
+        authInProgress = false;
+        if (btn && btn.dataset.origHtml) {
+          btn.innerHTML = btn.dataset.origHtml;
+          btn.disabled = false;
+        }
         showError(result.error);
       }
     }
 
     document.getElementById('btn-google-signin').addEventListener('click', googleAuth);
     document.getElementById('btn-google-register').addEventListener('click', googleAuth);
+
+    // Fallback: redirect if auth state changes outside manual form handlers
+    document.addEventListener('authStateChanged', (e) => {
+      if (e.detail && e.detail.user && !authInProgress) {
+        handleSuccess();
+      }
+    });
 
     // ── Forgot Password ────────────────────────────
     document.getElementById('forgot-form').addEventListener('submit', async (e) => {

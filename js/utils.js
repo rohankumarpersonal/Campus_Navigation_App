@@ -151,9 +151,19 @@
     const btn  = document.getElementById('hamburger-btn');
     const menu = document.getElementById('mobile-menu');
     if (!btn || !menu) return;
-    btn.addEventListener('click', () => menu.classList.toggle('open'));
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-controls', 'mobile-menu');
+    if (!btn.getAttribute('aria-label')) btn.setAttribute('aria-label', 'Toggle navigation menu');
+
+    btn.addEventListener('click', () => {
+      const isOpen = menu.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(isOpen));
+    });
     // Close when link clicked
-    menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => menu.classList.remove('open')));
+    menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      menu.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+    }));
   }
 
   /** Wire up theme toggle buttons */
@@ -246,7 +256,7 @@
     let currentRating = 0;
 
     container.innerHTML = [1,2,3,4,5].map(i =>
-      `<span class="star" data-val="${i}" role="button" aria-label="${i} star">★</span>`
+      `<span class="star" data-val="${i}" role="button" tabindex="0" aria-label="${i} star">★</span>`
     ).join('');
 
     const stars = container.querySelectorAll('.star');
@@ -258,10 +268,17 @@
     stars.forEach(star => {
       star.addEventListener('mouseover', () => highlight(+star.dataset.val));
       star.addEventListener('mouseleave', () => highlight(currentRating));
-      star.addEventListener('click', () => {
+      const selectStar = () => {
         currentRating = +star.dataset.val;
         input.value   = currentRating;
         highlight(currentRating);
+      };
+      star.addEventListener('click', selectStar);
+      star.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectStar();
+        }
       });
     });
   }

@@ -82,6 +82,9 @@
       padding: 36px;
       box-shadow: var(--shadow-lg);
     }
+    @media (max-width: 480px) {
+      .feedback-form-card { padding: 24px 18px; }
+    }
 
     /* Star rating */
     .star-container {
@@ -324,11 +327,11 @@
             <div class="form-group">
               <label class="form-label">Your Rating</label>
               <div class="star-container" id="star-container">
-                <button type="button" class="star-btn" data-val="1">★</button>
-                <button type="button" class="star-btn" data-val="2">★</button>
-                <button type="button" class="star-btn" data-val="3">★</button>
-                <button type="button" class="star-btn" data-val="4">★</button>
-                <button type="button" class="star-btn" data-val="5">★</button>
+                <button type="button" class="star-btn" data-val="1" aria-label="Rate 1 star">★</button>
+                <button type="button" class="star-btn" data-val="2" aria-label="Rate 2 stars">★</button>
+                <button type="button" class="star-btn" data-val="3" aria-label="Rate 3 stars">★</button>
+                <button type="button" class="star-btn" data-val="4" aria-label="Rate 4 stars">★</button>
+                <button type="button" class="star-btn" data-val="5" aria-label="Rate 5 stars">★</button>
               </div>
               <div class="rating-label" id="rating-label">Click a star to rate your experience</div>
               <input type="hidden" id="fb-rating" value="0" />
@@ -337,7 +340,7 @@
             <!-- Feedback text -->
             <div class="form-group">
               <label class="form-label" for="fb-message">Your Message</label>
-              <textarea id="fb-message" class="form-control" rows="5"
+              <textarea id="fb-message" class="form-control" rows="5" maxlength="500"
                 placeholder="Tell us about your experience — what worked well, what could be improved…"
                 required></textarea>
               <div style="text-align:right;font-size:.78rem;color:var(--text-light);margin-top:4px">
@@ -422,9 +425,10 @@
 
     // ── Character counter ──────────────────────────
     document.getElementById('fb-message').addEventListener('input', (e) => {
-      const len = e.target.value.length;
-      document.getElementById('char-count').textContent = len;
-      if (len > 500) e.target.value = e.target.value.slice(0, 500);
+      if (e.target.value.length > 500) {
+        e.target.value = e.target.value.slice(0, 500);
+      }
+      document.getElementById('char-count').textContent = e.target.value.length;
     });
 
     // ── Form Submit ────────────────────────────────

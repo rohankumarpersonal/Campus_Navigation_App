@@ -150,6 +150,26 @@
       margin-bottom: 20px;
     }
 
+    /* Map thumbnail preview */
+    .map-thumb-preview {
+      height: 180px;
+      background: linear-gradient(135deg, #e0f2fe, #bfdbfe);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: var(--transition);
+    }
+    .map-thumb-preview:hover {
+      background: linear-gradient(135deg, #bfdbfe, #dbeafe);
+    }
+    [data-theme="dark"] .map-thumb-preview {
+      background: linear-gradient(135deg, #1e293b, #1e3a8a);
+    }
+    [data-theme="dark"] .map-thumb-preview:hover {
+      background: linear-gradient(135deg, #1e3a8a, #0c4a6e);
+    }
+
     /* Not found state */
     .not-found-full {
       display: flex;
@@ -190,6 +210,8 @@
     <a href="dashboard.html">🏠 Dashboard</a>
     <a href="search.html">🔍 Search</a>
     <a href="map.html">🗺️ Map</a>
+    <a href="emergency.html">🚨 Emergency</a>
+    <a href="feedback.html">💬 Feedback</a>
   </div>
 
   <!-- Content (populated by JS) -->
@@ -223,7 +245,7 @@
           <span style="font-size:5rem">🏗️</span>
           <h2 style="margin:20px 0 10px">Building Not Found</h2>
           <p style="color:var(--text-muted);margin-bottom:28px">
-            The building "<strong>${buildingId || 'unknown'}</strong>" doesn't exist in our database.
+            The building "<strong id="nf-building-id"></strong>" doesn't exist in our database.
           </p>
           <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
             <a href="search.html" class="btn btn-primary">🔍 Search Buildings</a>
@@ -231,6 +253,7 @@
           </div>
         </div>
       `;
+      document.getElementById('nf-building-id').textContent = buildingId || 'unknown';
     } else {
       // Render building details
       const cat         = MapConfig.CATEGORIES[building.category] || MapConfig.CATEGORIES.facility;
@@ -263,7 +286,7 @@
             </div>
             <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
               <span class="badge" style="background:${cat.bg};color:${cat.color}">${cat.label}</span>
-              <span style="color:rgba(255,255,255,.7);font-size:.85rem">🏗️ ${building.floors} Floors</span>
+              <span style="color:rgba(255,255,255,.7);font-size:.85rem">🏗️ ${building.floors > 0 ? `${building.floors} Floors` : 'Ground / Open-air'}</span>
             </div>
             <h1 style="color:#fff;font-size:clamp(1.8rem,4vw,2.8rem);margin-bottom:6px">${building.fullName}</h1>
             <p style="color:rgba(255,255,255,.8);font-size:1rem">${building.department}</p>
@@ -317,14 +340,18 @@
                 <div class="info-card" data-animate>
                   <div class="info-card-header">🏗️ Floor Information</div>
                   <div style="padding:20px 24px">
-                    <p style="font-size:.88rem;color:var(--text-muted);margin-bottom:12px">
-                      This building has <strong>${building.floors} floors</strong> (including ground floor):
-                    </p>
-                    <div class="floor-bar">
-                      ${floors.map((f, i) => `
-                        <div class="floor-pill">${f}</div>
-                      `).join('')}
-                    </div>
+                    ${building.floors > 0 ? `
+                      <p style="font-size:.88rem;color:var(--text-muted);margin-bottom:12px">
+                        This building has <strong>${building.floors} floor${building.floors > 1 ? 's' : ''}</strong> (including ground floor):
+                      </p>
+                      <div class="floor-bar">
+                        ${floors.map(f => `<div class="floor-pill">${f}</div>`).join('')}
+                      </div>
+                    ` : `
+                      <p style="font-size:.88rem;color:var(--text-muted)">
+                        Open-air ground-level campus area.
+                      </p>
+                    `}
                   </div>
                 </div>
 
@@ -369,11 +396,7 @@
                 <div class="info-card" style="margin-bottom:20px;overflow:hidden" data-animate>
                   <div class="info-card-header">🗺️ Location on Map</div>
                   <a href="map.html?to=${building.id}" style="display:block;text-decoration:none">
-                    <div style="height:180px;background:linear-gradient(135deg,#e0f2fe,#bfdbfe);
-                                display:flex;align-items:center;justify-content:center;position:relative;
-                                transition:var(--transition);"
-                         onmouseover="this.style.background='linear-gradient(135deg,#bfdbfe,#dbeafe)'"
-                         onmouseout="this.style.background='linear-gradient(135deg,#e0f2fe,#bfdbfe)'">
+                    <div class="map-thumb-preview">
                       <div style="text-align:center">
                         <div style="font-size:3rem;margin-bottom:8px">${building.icon}</div>
                         <div style="font-size:.85rem;font-weight:600;color:var(--text-primary)">${building.name}</div>

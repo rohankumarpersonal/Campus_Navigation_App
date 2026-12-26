@@ -283,12 +283,23 @@ p { color: var(--text-secondary); }
 }
 
 .btn-glass {
-  background: var(--glass-bg);
+  background: var(--bg-section);
   backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   color: var(--text-primary);
 }
-.btn-glass:hover { background: rgba(255,255,255,0.25); }
+.btn-glass:hover { background: var(--primary-lighter); color: var(--primary); }
+
+/* Focus-visible accessibility ring */
+:focus-visible {
+  outline: 2px solid var(--primary-light);
+  outline-offset: 2px;
+}
+
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--primary-light);
+  outline-offset: 2px;
+}
 
 .btn-danger { background: var(--gradient-danger); color: #fff; }
 .btn-success { background: var(--gradient-success); color: #fff; }
@@ -404,11 +415,12 @@ p { color: var(--text-secondary); }
   width: 40px; height: 40px;
   border-radius: var(--radius-md);
   display: flex; align-items: center; justify-content: center;
-  background: var(--border);
+  background: var(--bg-section);
   color: var(--text-secondary);
   font-size: 1.1rem;
   transition: var(--transition);
   border: 1px solid var(--border);
+  flex-shrink: 0;
 }
 .theme-toggle:hover { background: var(--primary-lighter); color: var(--primary); }
 
@@ -763,6 +775,7 @@ p { color: var(--text-secondary); }
 .main-content {
   flex: 1;
   margin-left: var(--sidebar-width);
+  padding-top: var(--navbar-height);
   background: var(--bg-page);
   min-height: 100vh;
   transition: var(--transition-slow);
@@ -1381,8 +1394,21 @@ footer {
 ::-webkit-scrollbar-thumb:hover { background: var(--primary-light); }
 
 /* ============================================================
-   32. Print Styles
+   32. Print Styles & Reduced Motion
    ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  [data-animate] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
 @media print {
   .navbar, .sidebar, .toast-container { display: none; }
   .main-content { margin-left: 0; }

@@ -236,7 +236,7 @@
     /* Building legend */
     .map-legend {
       position: absolute;
-      top: 16px;
+      top: 100px;
       left: 16px;
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -295,22 +295,34 @@
     }
 
     /* Responsive */
-    @media (max-width: 768px) {
+    @media (max-width: 900px) {
       .map-legend {
         display: none;
       }
+    }
 
+    @media (max-width: 768px) {
       .map-info-panel {
         width: calc(100% - 32px);
         left: 16px;
+        bottom: 16px;
       }
 
       .map-route-panel {
-        display: none !important;
+        width: calc(100% - 32px);
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
       }
 
       .map-controls-panel {
         right: 8px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .navbar-actions .btn-primary {
+        display: none;
       }
     }
   </style>
@@ -352,6 +364,7 @@
     <a href="map.html">🗺️ Map</a>
     <a href="search.html">🔍 Search</a>
     <a href="emergency.html">🚨 Emergency</a>
+    <a href="feedback.html">💬 Feedback</a>
   </div>
 
   <!-- ══════════════════════════════════════════════
@@ -398,7 +411,7 @@
       </div>
 
       <!-- ── Legend ──────────────────────────────── -->
-      <div class="map-legend" data-animate>
+      <div class="map-legend">
         <div style="font-weight:700;font-size:.82rem;margin-bottom:8px;color:var(--text-primary)">📍 Building Types
         </div>
         <div class="legend-item"><span class="legend-dot" style="background:#1d4ed8"></span> Academic</div>
@@ -472,12 +485,11 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
-  
+
   <script src="js/firebase-config.js"></script>
   <script src="js/map-config.js"></script>
   <script src="js/utils.js"></script>
 
-  <!-- ⚠️ Replace YOUR_GOOGLE_MAPS_API_KEY with your actual key -->
   <script>
     // ── Google Maps Loader ──────────────────────────
     const MAPS_API_KEY = "AIzaSyCo5-_Tbp_Z-rkBTvckRvaEpdShIvkz__s";
@@ -486,6 +498,7 @@
       const script = document.createElement('script');
       script.src = `https://maps.googleapis.com/maps/api/js?key=${MAPS_API_KEY}&libraries=places,directions&callback=initGoogleMap`;
       script.async = true;
+      script.onerror = () => initDemoMap();
       document.head.appendChild(script);
     } else {
       // Demo mode — show placeholder with building cards
@@ -514,14 +527,14 @@
         return `
           <div onclick="showBuildingInfoById('${b.id}')"
                style="display:flex;align-items:center;gap:8px;padding:10px 14px;
-                      background:rgba(255,255,255,.9);border-radius:12px;cursor:pointer;
-                      border:2px solid ${b.color}20;transition:all .2s;min-width:140px"
+                      background:var(--bg-card);border-radius:12px;cursor:pointer;
+                      border:2px solid ${b.color}30;transition:all .2s;min-width:140px"
                onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 8px 20px rgba(0,0,0,.15)'"
                onmouseout="this.style.transform='';this.style.boxShadow=''">
             <span style="font-size:1.3rem">${b.icon}</span>
             <div>
-              <div style="font-weight:700;font-size:.82rem;color:#0f172a">${b.name}</div>
-              <div style="font-size:.7rem;color:#64748b">${cat.label}</div>
+              <div style="font-weight:700;font-size:.82rem;color:var(--text-primary)">${b.name}</div>
+              <div style="font-size:.7rem;color:var(--text-muted)">${cat.label}</div>
             </div>
           </div>
         `;
@@ -571,7 +584,7 @@
       document.getElementById('ip-icon').textContent = building.icon;
       document.getElementById('ip-name').textContent = building.name;
       document.getElementById('ip-dept').textContent = building.department;
-      document.getElementById('ip-floors').textContent = `${building.floors} floor${building.floors > 1 ? 's' : ''}`;
+      document.getElementById('ip-floors').textContent = building.floors > 0 ? `${building.floors} floor${building.floors > 1 ? 's' : ''}` : 'Ground / Open-air';
       document.getElementById('ip-hours').textContent = building.hours.split('|')[0].trim();
       document.getElementById('ip-contact').textContent = building.contact;
       document.getElementById('ip-navigate').href = `map.html?to=${building.id}`;
@@ -608,14 +621,18 @@
           const dest = { lat: building.lat, lng: building.lng };
 
           // Show route panel
+          if (window.innerWidth <= 768) closeInfoPanel();
           document.getElementById('rp-dest').textContent = building.name;
           document.getElementById('rp-distance').textContent = '—';
           document.getElementById('rp-time').textContent = '—';
           document.getElementById('route-panel').style.display = 'block';
           document.getElementById('btn-clear-route').style.display = 'block';
 
+          // Clear previous route before drawing new one
+          if (directionsRenderer) directionsRenderer.setMap(null);
+
           // Get directions
-          MapConfig.getDirections(map, origin, dest, (result) => {
+          directionsRenderer = MapConfig.getDirections(map, origin, dest, (result) => {
             if (result.success) {
               const leg = result.result.routes[0].legs[0];
               document.getElementById('rp-distance').textContent = leg.distance.text;

@@ -78,23 +78,32 @@
       const result = await auth.signInWithPopup(googleProvider);
       const user   = result.user;
 
-      // Check if user doc already exists; if not, create it
-      const docRef = db.collection(COLLECTIONS.USERS).doc(user.uid);
-      const doc    = await docRef.get();
-
-      if (!doc.exists) {
-        await docRef.set({
-          uid:         user.uid,
-          email:       user.email,
-          displayName: user.displayName || '',
-          photoURL:    user.photoURL || '',
-          role,
-          createdAt:   firebase.firestore.FieldValue.serverTimestamp(),
-          lastLogin:   firebase.firestore.FieldValue.serverTimestamp(),
-          isActive:    true,
-        });
-      } else {
-        await docRef.update({ lastLogin: firebase.firestore.FieldValue.serverTimestamp() });
+      // Sync user doc in Firestore without blocking sign-in redirect if Firestore is slow/offline
+      try {
+        const docRef = db.collection(COLLECTIONS.USERS).doc(user.uid);
+        const syncProfile = async () => {
+          const doc = await docRef.get();
+          if (!doc.exists) {
+            await docRef.set({
+              uid:         user.uid,
+              email:       user.email,
+              displayName: user.displayName || '',
+              photoURL:    user.photoURL || '',
+              role,
+              createdAt:   firebase.firestore.FieldValue.serverTimestamp(),
+              lastLogin:   firebase.firestore.FieldValue.serverTimestamp(),
+              isActive:    true,
+            });
+          } else {
+            await docRef.update({ lastLogin: firebase.firestore.FieldValue.serverTimestamp() });
+          }
+        };
+        await Promise.race([
+          syncProfile(),
+          new Promise(resolve => setTimeout(resolve, 2500))
+        ]);
+      } catch (dbErr) {
+        console.warn('[Auth] Could not sync Google user profile:', dbErr.message);
       }
 
       return { success: true, user };

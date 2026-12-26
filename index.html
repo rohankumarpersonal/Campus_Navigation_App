@@ -46,12 +46,17 @@
       pointer-events: none;
     }
 
+    /* Hero layout */
+    .hero-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 48px;
+    }
+
     /* Glowing map pin decoration */
     .hero-pin-group {
-      position: absolute;
-      right: 5%;
-      top: 50%;
-      transform: translateY(-50%);
+      flex-shrink: 0;
       display: none;
     }
     @media (min-width: 1024px) { .hero-pin-group { display: block; } }
@@ -84,7 +89,7 @@
 
     /* Feature section */
     .features-section { background: var(--bg-page); }
-    .features-section[data-theme="dark"] { background: var(--bg-section); }
+    [data-theme="dark"] .features-section { background: var(--bg-section); }
 
     /* Buildings scroll section */
     .buildings-scroll {
@@ -122,12 +127,15 @@
       box-shadow: var(--shadow-lg);
     }
 
-    @media (max-width: 768px) { .contact-card { padding: 28px 20px; } }
+    @media (max-width: 768px) {
+      .contact-card { padding: 28px 20px; }
+      .about-grid { grid-template-columns: 1fr !important; gap: 36px !important; }
+    }
 
     /* Scroll to top button */
     #scroll-top {
       position: fixed;
-      bottom: 32px; right: 32px;
+      bottom: 88px; right: 24px;
       width: 48px; height: 48px;
       background: var(--gradient-primary);
       color: #fff;
@@ -144,26 +152,33 @@
 
     /* Announcement banner */
     .banner {
+      margin-top: var(--navbar-height);
       background: var(--gradient-primary);
       color: #fff;
       text-align: center;
-      padding: 10px 24px;
+      padding: 10px 44px;
       font-size: 0.85rem;
       font-weight: 500;
+      position: relative;
+      z-index: 10;
     }
+
+    .banner-close {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgba(255,255,255,0.85);
+      font-size: 1rem;
+      padding: 4px 8px;
+    }
+    .banner-close:hover { color: #fff; }
 
     .banner a { color: #bfdbfe; text-decoration: underline; }
   </style>
 </head>
 
 <body>
-  <!-- ── Announcement Banner ───────────────────── -->
-  <div class="banner">
-    🎓 Campus Navigation System is now live! &nbsp;·&nbsp;
-    <a href="login.html">Create your free account</a> and start exploring.
-    <button onclick="this.parentElement.remove()" style="float:right;color:rgba(255,255,255,0.7);font-size:1rem">✕</button>
-  </div>
-
   <!-- ══════════════════════════════════════════════
        NAVBAR
   ══════════════════════════════════════════════ -->
@@ -187,21 +202,28 @@
 
       <!-- Actions -->
       <div class="navbar-actions" id="navbar-actions-guest">
-        <button class="theme-toggle" data-theme-toggle title="Toggle theme">🌙</button>
+        <button class="theme-toggle" data-theme-toggle title="Toggle theme" aria-label="Toggle theme">🌙</button>
         <a href="login.html" class="btn btn-primary btn-sm">Login</a>
       </div>
 
       <div class="navbar-actions" id="navbar-actions-auth" style="display:none; align-items:center; gap:12px;">
-        <button class="theme-toggle" data-theme-toggle title="Toggle theme">🌙</button>
+        <button class="theme-toggle" data-theme-toggle title="Toggle theme" aria-label="Toggle theme">🌙</button>
         <a href="dashboard.html" class="btn btn-primary btn-sm">Dashboard</a>
       </div>
 
       <!-- Hamburger -->
-      <button class="hamburger" id="hamburger-btn" aria-label="Menu">
+      <button class="hamburger" id="hamburger-btn" aria-label="Toggle navigation menu">
         <span></span><span></span><span></span>
       </button>
     </div>
   </nav>
+
+  <!-- ── Announcement Banner ───────────────────── -->
+  <div class="banner" id="announcement-banner">
+    🎓 Campus Navigation System is now live! &nbsp;·&nbsp;
+    <a href="login.html">Create your free account</a> and start exploring.
+    <button class="banner-close" onclick="this.parentElement.remove()" aria-label="Dismiss announcement">✕</button>
+  </div>
 
   <!-- Mobile Menu -->
   <div class="mobile-menu" id="mobile-menu">
@@ -258,7 +280,7 @@
         <!-- Hero Stats -->
         <div class="hero-stats">
           <div class="hero-stat">
-            <span class="number" data-count="10">0</span>
+            <span class="number" id="hero-building-count" data-count="13">0</span>
             <span class="label">Buildings</span>
           </div>
           <div class="hero-stat">
@@ -283,7 +305,7 @@
             <div style="width:36px;height:36px;background:rgba(6,182,212,0.3);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem">📍</div>
             <div>
               <div style="color:#fff;font-weight:700;font-size:0.95rem">Live Campus Map</div>
-              <div style="color:rgba(255,255,255,0.6);font-size:0.75rem">10 Buildings Mapped</div>
+              <div style="color:rgba(255,255,255,0.6);font-size:0.75rem" id="hero-mapped-label">13 Buildings Mapped</div>
             </div>
           </div>
 
@@ -411,7 +433,7 @@
         <div data-animate data-animate-delay="2">
           <div class="about-stats">
             <div class="about-stat-item">
-              <div class="number">10+</div>
+              <div class="number" id="about-building-count">13+</div>
               <div class="label">Mapped Buildings</div>
             </div>
             <div class="about-stat-item">
@@ -549,6 +571,12 @@
 
     // ── Buildings Grid ─────────────────────────────────────
     const buildings = window.CampusNav.MapConfig.CAMPUS_BUILDINGS;
+    const heroCountEl = document.getElementById('hero-building-count');
+    const heroMappedEl = document.getElementById('hero-mapped-label');
+    const aboutCountEl = document.getElementById('about-building-count');
+    if (heroCountEl) heroCountEl.dataset.count = String(buildings.length);
+    if (heroMappedEl) heroMappedEl.textContent = `${buildings.length} Buildings Mapped`;
+    if (aboutCountEl) aboutCountEl.textContent = `${buildings.length}+`;
 
     function renderBuildings(list) {
       const grid = document.getElementById('buildings-grid');
@@ -685,11 +713,6 @@
         }
       }
     });
-
-    // ── About grid responsive ──────────────────────────────
-    if (window.innerWidth < 768) {
-      document.querySelector('.about-grid').style.gridTemplateColumns = '1fr';
-    }
   </script>
 </body>
 </html>
