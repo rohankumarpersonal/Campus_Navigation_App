@@ -32,44 +32,61 @@
     /* Layout */
     .admin-layout { display: flex; min-height: 100vh; padding-top: var(--navbar-height); }
 
-    /* Admin sidebar */
-    .admin-sidebar {
-      width: 240px;
-      background: var(--gradient-sidebar);
-      position: fixed;
-      top: var(--navbar-height);
-      left: 0; bottom: 0;
-      overflow-y: auto;
-      z-index: 200;
-      transition: var(--transition-slow);
+    /* Top bar icon navigation */
+    .top-nav-icons {
+      display: flex;
+      align-items: center;
+      gap: 4px;
     }
 
-    .admin-nav { padding: 16px 12px; }
-    .admin-nav-section { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: rgba(255,255,255,.4); padding: 16px 12px 6px; }
-
-    .admin-nav-link {
-      display: flex; align-items: center; gap: 10px;
-      padding: 11px 14px;
-      border-radius: var(--radius-md);
-      color: rgba(255,255,255,.7);
-      font-size: .88rem; font-weight: 500;
+    .top-nav-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      background: transparent;
+      border: 1px solid transparent;
       transition: var(--transition);
-      margin-bottom: 2px;
       cursor: pointer;
+      flex-shrink: 0;
     }
-    .admin-nav-link:hover  { background: rgba(255,255,255,.1); color: #fff; }
-    .admin-nav-link.active { background: rgba(255,255,255,.15); color: #fff; font-weight: 700; }
+    .top-nav-icon:hover {
+      background: var(--primary-lighter);
+      color: var(--primary);
+      transform: translateY(-1px);
+    }
+    .top-nav-icon.active {
+      background: var(--gradient-primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.3);
+    }
+    [data-theme="dark"] .top-nav-icon:hover:not(.active) {
+      background: rgba(29, 78, 216, 0.25);
+      color: #93c5fd;
+    }
+
+    .top-nav-divider {
+      width: 1px;
+      height: 22px;
+      background: var(--border);
+      margin: 0 4px;
+      flex-shrink: 0;
+    }
 
     .admin-main {
       flex: 1;
-      margin-left: 240px;
+      margin-left: 0;
       padding-top: var(--navbar-height);
       background: var(--bg-page);
       min-height: 100vh;
     }
 
     /* Tab panels */
-    .admin-tab { display: none; padding: 32px; }
+    .admin-tab { display: none; padding: 32px; max-width: 1360px; margin: 0 auto; }
     .admin-tab.active { display: block; animation: fadeIn .3s ease; }
 
     /* Add/Edit modal */
@@ -83,22 +100,11 @@
     .action-btn.edit:hover   { background: var(--primary); color: #fff; }
     .action-btn.delete:hover { background: var(--danger); color: #fff; }
 
-    /* Sidebar overlay (mobile) */
-    .sidebar-overlay { display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:190; }
-    .sidebar-overlay.active { display:block; }
-
-    #sidebar-toggle { display: none; }
-
-    @media (max-width: 1024px) {
-      .admin-sidebar { transform: translateX(-100%); }
-      .admin-sidebar.open { transform: translateX(0); }
-      .admin-main { margin-left: 0; }
-      #sidebar-toggle { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: var(--bg-section); border: 1px solid var(--border); font-size: 1.2rem; }
+    @media (max-width: 900px) {
+      .top-nav-icons { display: none; }
+      .hamburger { display: flex; }
+      .admin-stats { grid-template-columns: repeat(2, 1fr); }
     }
-
-    /* Stats grid */
-    .admin-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 32px; }
-    @media (max-width: 900px) { .admin-stats { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 600px) {
       .admin-navbar { padding: 0 12px; }
       .admin-navbar-brand { font-size: 0.95rem; }
@@ -132,46 +138,42 @@
 
   <!-- ── Admin Navbar ───────────────────────────── -->
   <div class="admin-navbar">
-    <div style="display:flex;align-items:center;gap:12px">
-      <button id="sidebar-toggle">☰</button>
-      <div class="admin-navbar-brand">
-        ⚙️ CampusNav Admin
-        <span class="badge-admin">Admin</span>
-      </div>
+    <div class="admin-navbar-brand">
+      ⚙️ CampusNav Admin
+      <span class="badge-admin">Admin</span>
     </div>
 
-    <div style="display:flex;align-items:center;gap:12px">
-      <button class="theme-toggle" data-theme-toggle>🌙</button>
+    <!-- Top Bar Icons (replaces sidebar) -->
+    <nav class="top-nav-icons" aria-label="Admin navigation">
+      <button type="button" class="top-nav-icon admin-nav-link active" data-panel="overview" title="Dashboard" aria-label="Dashboard">🏠</button>
+      <span class="top-nav-divider" aria-hidden="true"></span>
+      <button type="button" class="top-nav-icon admin-nav-link" data-panel="buildings" title="Buildings" aria-label="Buildings">🏛️</button>
+      <button type="button" class="top-nav-icon admin-nav-link" data-panel="users" title="Users" aria-label="Users">👥</button>
+      <button type="button" class="top-nav-icon admin-nav-link" data-panel="feedback" title="Feedback" aria-label="Feedback">💬</button>
+      <button type="button" class="top-nav-icon admin-nav-link" data-panel="emergency" title="Emergency" aria-label="Emergency">🚨</button>
+      <span class="top-nav-divider" aria-hidden="true"></span>
+      <button type="button" class="top-nav-icon admin-nav-link" data-panel="settings" title="Settings" aria-label="Settings">⚙️</button>
+      <a href="index.html" class="top-nav-icon" title="View Public Site" aria-label="View Public Site">🌐</a>
+    </nav>
+
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="theme-toggle" data-theme-toggle title="Toggle theme" aria-label="Toggle theme">🌙</button>
       <a href="dashboard.html" class="btn btn-outline btn-sm">← User View</a>
       <button class="btn btn-danger btn-sm" id="admin-logout">Sign Out</button>
+      <button class="hamburger" id="hamburger-btn" aria-label="Toggle admin menu"><span></span><span></span><span></span></button>
     </div>
   </div>
 
-  <!-- Sidebar overlay -->
-  <div class="sidebar-overlay" id="sidebar-overlay"></div>
-
-  <!-- ── Admin Sidebar ─────────────────────────── -->
-  <aside class="admin-sidebar" id="sidebar">
-    <nav class="admin-nav">
-      <span class="admin-nav-section">Overview</span>
-      <div class="admin-nav-link active" data-panel="overview">🏠 Dashboard</div>
-
-      <span class="admin-nav-section">Manage</span>
-      <div class="admin-nav-link" data-panel="buildings">🏛️ Buildings</div>
-      <div class="admin-nav-link" data-panel="users">👥 Users</div>
-      <div class="admin-nav-link" data-panel="feedback">💬 Feedback</div>
-      <div class="admin-nav-link" data-panel="emergency">🚨 Emergency</div>
-
-      <span class="admin-nav-section">System</span>
-      <div class="admin-nav-link" data-panel="settings">⚙️ Settings</div>
-
-      <div style="padding:20px 12px">
-        <a href="index.html" class="btn btn-glass btn-full btn-sm" style="justify-content:flex-start;color:rgba(255,255,255,.7)">
-          🌐 View Public Site
-        </a>
-      </div>
-    </nav>
-  </aside>
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="#overview" class="mobile-admin-link" data-panel="overview">🏠 Dashboard</a>
+    <a href="#buildings" class="mobile-admin-link" data-panel="buildings">🏛️ Buildings</a>
+    <a href="#users" class="mobile-admin-link" data-panel="users">👥 Users</a>
+    <a href="#feedback" class="mobile-admin-link" data-panel="feedback">💬 Feedback</a>
+    <a href="#emergency" class="mobile-admin-link" data-panel="emergency">🚨 Emergency</a>
+    <a href="#settings" class="mobile-admin-link" data-panel="settings">⚙️ Settings</a>
+    <a href="index.html">🌐 View Public Site</a>
+  </div>
 
   <!-- ══════════════════════════════════════════════
        ADMIN MAIN CONTENT
@@ -469,7 +471,7 @@
       document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
       document.querySelectorAll('.admin-nav-link').forEach(l => l.classList.remove('active'));
       document.getElementById(`panel-${name}`).classList.add('active');
-      document.querySelector(`[data-panel="${name}"]`).classList.add('active');
+      document.querySelector(`.admin-nav-link[data-panel="${name}"]`)?.classList.add('active');
 
       // Lazy load data
       if (name === 'buildings')  loadBuildings();
@@ -477,13 +479,19 @@
       if (name === 'feedback')   loadFeedback();
       if (name === 'emergency')  loadEmergencyEditor();
 
-      // Close sidebar on mobile
-      document.getElementById('sidebar').classList.remove('open');
-      document.getElementById('sidebar-overlay').classList.remove('active');
+      // Close mobile menu
+      document.getElementById('mobile-menu')?.classList.remove('open');
     }
 
     document.querySelectorAll('.admin-nav-link').forEach(link => {
       link.addEventListener('click', () => switchPanel(link.dataset.panel));
+    });
+
+    document.querySelectorAll('.mobile-admin-link').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        switchPanel(link.dataset.panel);
+      });
     });
 
     // ── Buildings CRUD ─────────────────────────────
@@ -725,16 +733,6 @@
       if (result.success) Utils.showToast('Contact updated ✓', 'success');
       else Utils.showToast('Error: ' + result.error, 'danger');
     }
-
-    // ── Sidebar toggle (mobile) ────────────────────
-    document.getElementById('sidebar-toggle').addEventListener('click', () => {
-      document.getElementById('sidebar').classList.toggle('open');
-      document.getElementById('sidebar-overlay').classList.toggle('active');
-    });
-    document.getElementById('sidebar-overlay').addEventListener('click', () => {
-      document.getElementById('sidebar').classList.remove('open');
-      document.getElementById('sidebar-overlay').classList.remove('active');
-    });
 
     // ── Logout ─────────────────────────────────────
     document.getElementById('admin-logout').addEventListener('click', async () => {

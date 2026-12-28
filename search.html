@@ -14,9 +14,9 @@
     /* Search hero */
     .search-hero {
       background: var(--gradient-hero);
-      padding: calc(var(--navbar-height) + 48px) 0 60px;
+      padding: calc(var(--navbar-height) + 44px) 0 56px;
       position: relative;
-      overflow: hidden;
+      overflow: visible;
     }
 
     .search-hero::before {
@@ -26,35 +26,85 @@
         linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
         linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
       background-size: 50px 50px;
+      pointer-events: none;
     }
 
-    .search-hero-content { position: relative; z-index: 1; text-align: center; }
-    .search-hero h1 { color: #fff; margin-bottom: 12px; }
-    .search-hero p  { color: rgba(255,255,255,.75); margin-bottom: 32px; }
+    .search-hero-content { position: relative; z-index: 20; text-align: center; }
+    .search-hero h1 { color: #fff; margin-bottom: 10px; }
+    .search-hero p  { color: rgba(255,255,255,.78); margin-bottom: 28px; }
 
-    /* Big Search Bar */
+    /* Search box + autocomplete wrapper */
+    .search-box-wrap {
+      position: relative;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
     .big-search-bar {
       display: flex;
+      align-items: center;
       gap: 0;
-      background: rgba(255,255,255,.97);
+      background: rgba(255,255,255,.98);
       border-radius: var(--radius-xl);
       overflow: hidden;
       box-shadow: var(--shadow-xl), var(--shadow-glow);
-      max-width: 640px;
-      margin: 0 auto;
+      border: 2px solid transparent;
+      transition: var(--transition);
+    }
+    .big-search-bar:focus-within {
+      border-color: var(--accent);
+      box-shadow: var(--shadow-xl), 0 0 0 4px rgba(6, 182, 212, 0.25);
+    }
+    .big-search-icon {
+      padding-left: 20px;
+      font-size: 1.15rem;
+      color: #64748b;
+      user-select: none;
     }
     .big-search-bar input {
       flex: 1;
-      padding: 18px 24px;
+      padding: 17px 14px;
       border: none;
       outline: none;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       background: none;
       color: #0f172a;
+      min-width: 0;
     }
     .big-search-bar input::placeholder { color: #94a3b8; }
+
+    .search-kbd {
+      font-size: .72rem;
+      font-weight: 700;
+      color: #64748b;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 2px 7px;
+      margin-right: 8px;
+      user-select: none;
+    }
+    @media (max-width: 640px) { .search-kbd { display: none; } }
+
+    .clear-input-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+      background: #e2e8f0;
+      font-size: .85rem;
+      margin-right: 8px;
+      flex-shrink: 0;
+      transition: var(--transition);
+    }
+    .clear-input-btn:hover { background: #cbd5e1; color: #0f172a; }
+    .clear-input-btn.visible { display: inline-flex; }
+
     .big-search-bar .search-btn {
-      padding: 14px 28px;
+      padding: 17px 26px;
       background: var(--gradient-primary);
       color: #fff;
       font-weight: 700;
@@ -62,8 +112,58 @@
       border: none;
       cursor: pointer;
       transition: var(--transition);
+      white-space: nowrap;
     }
-    .big-search-bar .search-btn:hover { opacity: .9; }
+    .big-search-bar .search-btn:hover { opacity: .92; }
+
+    /* Autocomplete dropdown */
+    .autocomplete-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-xl);
+      text-align: left;
+      overflow: hidden;
+      z-index: 50;
+      display: none;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .autocomplete-dropdown.open { display: block; animation: slideDown .18s ease; }
+
+    .ac-header {
+      padding: 10px 16px 6px;
+      font-size: .72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ac-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 16px;
+      cursor: pointer;
+      border-top: 1px solid var(--border);
+      transition: var(--transition-fast);
+    }
+    .ac-item:hover, .ac-item.active {
+      background: var(--bg-section);
+    }
+    .ac-item-icon { font-size: 1.35rem; flex-shrink: 0; }
+    .ac-item-main { flex: 1; min-width: 0; }
+    .ac-item-title { font-weight: 600; font-size: .92rem; color: var(--text-primary); }
+    .ac-item-sub { font-size: .78rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ac-item-meta { font-size: .74rem; color: var(--primary); font-weight: 600; white-space: nowrap; }
 
     /* Quick search chips */
     .quick-chips {
@@ -71,38 +171,112 @@
       gap: 8px;
       flex-wrap: wrap;
       justify-content: center;
-      margin-top: 20px;
+      margin-top: 18px;
     }
 
     .quick-chip {
-      padding: 7px 16px;
-      background: rgba(255,255,255,.15);
-      border: 1px solid rgba(255,255,255,.25);
+      padding: 7px 15px;
+      background: rgba(255,255,255,.14);
+      border: 1px solid rgba(255,255,255,.24);
       border-radius: var(--radius-full);
-      color: rgba(255,255,255,.9);
+      color: rgba(255,255,255,.92);
       font-size: .82rem;
       font-weight: 500;
       cursor: pointer;
       transition: var(--transition);
     }
-    .quick-chip:hover { background: rgba(255,255,255,.25); transform: translateY(-1px); }
+    .quick-chip:hover { background: rgba(255,255,255,.26); transform: translateY(-1px); }
 
     /* Content area */
-    .search-content { padding: 48px 0 80px; }
+    .search-content { padding: 36px 0 80px; }
+
+    /* Insights / toolbar */
+    .sort-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      background: var(--bg-section);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 3px;
+      gap: 2px;
+    }
+    .view-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: .82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: var(--transition-fast);
+    }
+    .view-btn.active {
+      background: var(--bg-card);
+      color: var(--primary);
+      box-shadow: var(--shadow-xs);
+    }
 
     /* Category filter row */
     .cat-row {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 32px;
+      margin-bottom: 20px;
     }
 
-    /* Results grid */
+    /* Active filter summary */
+    .active-filters {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+      padding: 10px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      font-size: .83rem;
+    }
+    .active-filters.visible { display: flex; }
+    .filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--primary-lighter);
+      color: var(--primary);
+      border-radius: var(--radius-full);
+      font-weight: 600;
+      font-size: .78rem;
+    }
+    [data-theme="dark"] .filter-pill {
+      background: rgba(29,78,216,.25);
+      color: #93c5fd;
+    }
+
+    /* Results grid & list */
     .results-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
       gap: 20px;
+    }
+
+    .results-grid.list-view {
+      grid-template-columns: 1fr;
+      gap: 12px;
     }
 
     /* Result card */
@@ -113,19 +287,22 @@
       overflow: hidden;
       cursor: pointer;
       transition: var(--transition-slow);
+      display: flex;
+      flex-direction: column;
     }
 
     .result-card:hover {
-      transform: translateY(-5px);
+      transform: translateY(-4px);
       box-shadow: var(--shadow-xl);
       border-color: var(--primary-light);
     }
 
     .result-card-img {
-      height: 140px;
+      height: 132px;
       display: flex; align-items: center; justify-content: center;
       font-size: 3rem;
       position: relative;
+      flex-shrink: 0;
     }
 
     .result-card-img .cat-badge {
@@ -133,9 +310,30 @@
       top: 12px; right: 12px;
     }
 
-    .result-card-body { padding: 18px; }
-    .result-card-body h4 { font-size: 1rem; margin-bottom: 6px; }
+    .dist-badge {
+      position: absolute;
+      bottom: 10px; left: 12px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      font-size: .72rem;
+      font-weight: 600;
+      backdrop-filter: blur(6px);
+    }
+
+    .result-card-body { padding: 18px; flex: 1; }
+    .result-card-body h4 { font-size: 1.02rem; margin-bottom: 4px; }
     .result-card-body .dept { font-size: .82rem; color: var(--text-muted); margin-bottom: 10px; }
+    .result-card-body .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: .79rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
     .result-card-body .tags { display: flex; flex-wrap: wrap; gap: 6px; }
     .result-card-body .tag {
       padding: 3px 10px;
@@ -146,55 +344,69 @@
     }
 
     .result-card-footer {
-      padding: 14px 18px;
+      padding: 13px 18px;
       border-top: 1px solid var(--border);
       display: flex; gap: 8px;
+    }
+
+    /* List view overrides */
+    .results-grid.list-view .result-card {
+      flex-direction: row;
+      align-items: center;
+    }
+    .results-grid.list-view .result-card-img {
+      width: 110px;
+      height: 100%;
+      min-height: 104px;
+    }
+    .results-grid.list-view .result-card-img .cat-badge {
+      display: none;
+    }
+    .results-grid.list-view .result-card-body {
+      padding: 14px 18px;
+    }
+    .results-grid.list-view .result-card-footer {
+      border-top: none;
+      border-left: 1px solid var(--border);
+      flex-direction: column;
+      min-width: 145px;
+      justify-content: center;
+    }
+    @media (max-width: 640px) {
+      .results-grid.list-view .result-card { flex-direction: column; align-items: stretch; }
+      .results-grid.list-view .result-card-img { width: 100%; height: 110px; }
+      .results-grid.list-view .result-card-footer { border-left: none; border-top: 1px solid var(--border); flex-direction: row; }
     }
 
     /* Not Found State */
     .not-found {
       text-align: center;
-      padding: 80px 24px;
+      padding: 64px 24px;
       display: none;
     }
-
     .not-found.visible { display: block; }
-
-    .not-found-icon { font-size: 5rem; margin-bottom: 20px; animation: float 4s ease-in-out infinite; display: block; }
-    .not-found h3 { font-size: 1.5rem; margin-bottom: 10px; }
-
-    /* Loading skeleton */
-    .skeleton {
-      background: linear-gradient(90deg, var(--border) 25%, var(--bg-section) 50%, var(--border) 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.5s infinite;
-      border-radius: var(--radius-md);
-    }
-
-    /* Highlighted result (from navigation) */
-    .result-card.highlighted {
-      border-color: var(--primary);
-      box-shadow: var(--shadow-glow);
-    }
+    .not-found-icon { font-size: 4.5rem; margin-bottom: 16px; animation: float 4s ease-in-out infinite; display: block; }
+    .not-found h3 { font-size: 1.45rem; margin-bottom: 10px; }
 
     /* Sticky search bar on scroll */
     .sticky-search {
       position: sticky;
       top: var(--navbar-height);
       z-index: 100;
-      background: var(--bg-page);
+      background: var(--bg-navbar);
+      backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 0;
+      padding: 10px 0;
       display: none;
     }
+    .sticky-search.visible { display: block; animation: slideDown .2s ease; }
 
-    .sticky-search.visible { display: block; }
-
-    /* Sort dropdown */
-    .sort-row {
-      display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 12px;
-      margin-bottom: 20px;
+    /* Highlighted match */
+    mark.search-hl {
+      background: #fef08a;
+      color: #0f172a;
+      border-radius: 3px;
+      padding: 0 2px;
     }
   </style>
 </head>
@@ -219,9 +431,9 @@
       </ul>
 
       <div class="navbar-actions">
-        <button class="theme-toggle" data-theme-toggle>🌙</button>
+        <button class="theme-toggle" data-theme-toggle title="Toggle theme" aria-label="Toggle theme">🌙</button>
         <a href="dashboard.html" class="btn btn-primary btn-sm">Dashboard</a>
-        <button class="hamburger" id="hamburger-btn"><span></span><span></span><span></span></button>
+        <button class="hamburger" id="hamburger-btn" aria-label="Toggle navigation menu"><span></span><span></span><span></span></button>
       </div>
     </div>
   </nav>
@@ -239,28 +451,35 @@
   ══════════════════════════════════════════════ -->
   <div class="search-hero">
     <div class="container search-hero-content">
-      <span class="section-label" style="background:rgba(255,255,255,.15);color:#e0f2fe">Find Any Location</span>
-      <h1>Search Campus <span style="color:#7dd3fc">Buildings</span></h1>
-      <p>Search for classrooms, labs, offices, and facilities across campus.</p>
+      <span class="section-label" style="background:rgba(255,255,255,.15);color:#e0f2fe">Smart Campus Discovery</span>
+      <h1>Search Campus <span style="color:#7dd3fc">Buildings & Facilities</span></h1>
+      <p>Search by building name, department, lab, amenity, or keyword.</p>
 
-      <!-- Search Bar -->
-      <form id="main-search-form">
-        <div class="big-search-bar">
-          <input type="text" id="main-search"
-            placeholder="Search buildings, departments, labs…"
-            autocomplete="off" value="" />
-          <button type="submit" class="search-btn">Search →</button>
-        </div>
-      </form>
+      <!-- Search Bar + Autocomplete -->
+      <div class="search-box-wrap" id="search-box-wrap">
+        <form id="main-search-form">
+          <div class="big-search-bar">
+            <span class="big-search-icon" aria-hidden="true">🔍</span>
+            <input type="text" id="main-search"
+              placeholder="Try 'AI Lab', 'Library', 'Wi-Fi', 'Hostel'…"
+              autocomplete="off" aria-label="Search campus buildings and facilities" />
+            <span class="search-kbd" title="Press / to focus">/</span>
+            <button type="button" class="clear-input-btn" id="clear-main-search" aria-label="Clear search">✕</button>
+            <button type="submit" class="search-btn">Search →</button>
+          </div>
+        </form>
+        <div class="autocomplete-dropdown" id="autocomplete-dropdown" role="listbox" aria-label="Search suggestions"></div>
+      </div>
 
       <!-- Quick Chips -->
       <div class="quick-chips">
-        <button class="quick-chip" data-q="CSE">💻 CSE Block</button>
-        <button class="quick-chip" data-q="Library">📚 Library</button>
-        <button class="quick-chip" data-q="Canteen">🍽️ Canteen</button>
-        <button class="quick-chip" data-q="Hostel">🏠 Hostel</button>
-        <button class="quick-chip" data-q="Auditorium">🎭 Auditorium</button>
-        <button class="quick-chip" data-q="Parking">🅿️ Parking</button>
+        <button type="button" class="quick-chip" data-q="CSE">💻 CSE Block</button>
+        <button type="button" class="quick-chip" data-q="AI Lab">🤖 AI Lab</button>
+        <button type="button" class="quick-chip" data-q="Library">📚 Library</button>
+        <button type="button" class="quick-chip" data-q="Canteen">🍽️ Canteen</button>
+        <button type="button" class="quick-chip" data-q="Hostel">🏠 Hostel</button>
+        <button type="button" class="quick-chip" data-q="Gym">🏋️ Gym</button>
+        <button type="button" class="quick-chip" data-q="Parking">🅿️ Parking</button>
       </div>
     </div>
   </div>
@@ -268,9 +487,9 @@
   <!-- Sticky search (appears on scroll) -->
   <div class="sticky-search" id="sticky-search">
     <div class="container">
-      <form id="sticky-search-form" style="display:flex;gap:10px">
+      <form id="sticky-search-form" style="display:flex;gap:10px;align-items:center">
         <div class="search-bar" style="flex:1">
-          <input type="text" id="sticky-search-input" placeholder="🔍 Search buildings…" />
+          <input type="text" id="sticky-search-input" placeholder="🔍 Search buildings, labs, facilities…" aria-label="Sticky search input" />
         </div>
         <button type="submit" class="btn btn-primary btn-sm">Search</button>
       </form>
@@ -283,43 +502,60 @@
   <div class="search-content">
     <div class="container">
 
-      <!-- Sort & Count Row -->
-      <div class="sort-row" data-animate>
+      <!-- Sort, Distance & View Row -->
+      <div class="sort-row">
         <div>
-          <span id="results-count" style="font-weight:700;color:var(--primary)">10</span>
-          <span style="color:var(--text-muted);font-size:.9rem"> buildings found</span>
+          <span id="results-count" style="font-weight:800;font-size:1.1rem;color:var(--primary)">0</span>
+          <span style="color:var(--text-muted);font-size:.9rem"> locations found</span>
           <span id="search-query-label" style="color:var(--text-muted);font-size:.9rem"></span>
         </div>
-        <div style="display:flex;gap:10px;align-items:center">
-          <span style="font-size:.85rem;color:var(--text-muted)">Sort:</span>
-          <select class="form-control" id="sort-select" style="width:auto;padding:8px 12px">
-            <option value="name">Name A–Z</option>
-            <option value="category">Category</option>
-          </select>
+
+        <div class="toolbar-controls">
+          <button type="button" class="btn btn-outline btn-sm" id="btn-near-me" title="Sort by distance from your GPS location">
+            📍 Near Me
+          </button>
+
+          <div style="display:flex;gap:8px;align-items:center">
+            <label for="sort-select" style="font-size:.83rem;color:var(--text-muted)">Sort:</label>
+            <select class="form-control" id="sort-select" style="width:auto;padding:7px 12px;font-size:.85rem">
+              <option value="relevance">Relevance</option>
+              <option value="name">Name A–Z</option>
+              <option value="category">Category</option>
+              <option value="floors">Floors (High–Low)</option>
+              <option value="distance" id="opt-sort-distance" disabled>Nearest First (GPS)</option>
+            </select>
+          </div>
+
+          <div class="view-toggle" role="group" aria-label="Results view">
+            <button type="button" class="view-btn active" id="view-grid-btn" title="Grid view" aria-label="Grid view">▦ Grid</button>
+            <button type="button" class="view-btn" id="view-list-btn" title="List view" aria-label="List view">☰ List</button>
+          </div>
         </div>
       </div>
 
-      <!-- Category Filters -->
-      <div class="cat-row" data-animate>
-        <button class="btn btn-primary btn-sm cat-btn" data-cat="all" id="cat-all-btn">All</button>
-        <button class="btn btn-outline btn-sm cat-btn" data-cat="academic">🏛️ Academic</button>
-        <button class="btn btn-outline btn-sm cat-btn" data-cat="facility">🏢 Facility</button>
-        <button class="btn btn-outline btn-sm cat-btn" data-cat="residential">🏠 Residential</button>
-        <button class="btn btn-outline btn-sm cat-btn" data-cat="recreation">⚽ Recreation</button>
-        <button class="btn btn-outline btn-sm cat-btn" data-cat="admin">🏗️ Admin</button>
+      <!-- Category Filters (dynamic counts) -->
+      <div class="cat-row" id="cat-row"></div>
+
+      <!-- Active Filters Bar -->
+      <div class="active-filters" id="active-filters">
+        <span style="color:var(--text-muted);font-weight:600">Active filters:</span>
+        <div id="active-filter-pills" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+        <button type="button" class="btn btn-glass btn-sm" onclick="resetSearch()" style="margin-left:auto;padding:4px 12px;font-size:.78rem">
+          ✕ Clear All
+        </button>
       </div>
 
       <!-- Not Found State -->
       <div class="not-found" id="not-found">
         <span class="not-found-icon">🔍</span>
-        <h3>Location Not Found</h3>
+        <h3>No Matching Locations</h3>
         <p style="color:var(--text-muted);margin-bottom:24px">
           We couldn't find a match for "<strong id="not-found-query"></strong>".<br/>
-          Try a different name or browse all buildings below.
+          Try a broader keyword (e.g. "Lab", "Food", "Sports") or browse all campus buildings.
         </p>
         <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
-          <button class="btn btn-primary" onclick="resetSearch()">🔄 Show All Buildings</button>
-          <a href="map.html" class="btn btn-outline">🗺️ View on Map</a>
+          <button type="button" class="btn btn-primary" onclick="resetSearch()">🔄 Show All Buildings</button>
+          <a href="map.html" class="btn btn-outline">🗺️ Explore Campus Map</a>
         </div>
       </div>
 
@@ -335,41 +571,144 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-  
+
   <script src="js/firebase-config.js"></script>
   <script src="js/map-config.js"></script>
   <script src="js/utils.js"></script>
 
   <script>
     const { MapConfig, Utils } = window.CampusNav;
-    const { CAMPUS_BUILDINGS, CATEGORIES, searchBuildings, getBuildingsByCategory } = MapConfig;
+    const { CAMPUS_BUILDINGS, CATEGORIES, getBuildingsByCategory, calculateDistance, formatDistance, estimateWalkTime } = MapConfig;
 
-    let allBuildings = [...CAMPUS_BUILDINGS];
+    const RECENT_KEY = 'campus_nav_recent_searches';
     let currentQuery = '';
     let currentCat   = 'all';
+    let userLocation = null;
+    let acIndex      = -1;
+    let acItems      = [];
 
-    // ── Read URL Params ────────────────────────────
-    const params = new URLSearchParams(window.location.search);
-    if (params.has('q')) {
-      currentQuery = params.get('q');
-      document.getElementById('main-search').value = currentQuery;
-      document.getElementById('sticky-search-input').value = currentQuery;
+    const mainInput   = document.getElementById('main-search');
+    const stickyInput = document.getElementById('sticky-search-input');
+    const clearBtn    = document.getElementById('clear-main-search');
+    const acDropdown  = document.getElementById('autocomplete-dropdown');
+    const resultsGrid = document.getElementById('results-grid');
+
+    // ── Escape HTML helper ─────────────────────────
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
     }
 
-    // ── Render Buildings ───────────────────────────
+    function highlightText(text, query) {
+      const safe = escapeHtml(text);
+      if (!query) return safe;
+      const re = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+      return safe.replace(re, '<mark class="search-hl">$1</mark>');
+    }
+
+    // ── Recent Searches ────────────────────────────
+    function getRecentSearches() {
+      try { return JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); }
+      catch { return []; }
+    }
+
+    function saveRecentSearch(q) {
+      const clean = q.trim();
+      if (clean.length < 2) return;
+      const list = getRecentSearches().filter(item => item.toLowerCase() !== clean.toLowerCase());
+      list.unshift(clean);
+      localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 5)));
+    }
+
+    // ── Weighted Relevance Scoring ─────────────────
+    function scoreBuilding(b, query) {
+      if (!query) return 1;
+      const q = query.toLowerCase().trim();
+      const tokens = q.split(/\s+/).filter(Boolean);
+      let total = 0;
+
+      for (const token of tokens) {
+        let tokenScore = 0;
+        const name = b.name.toLowerCase();
+        const full = (b.fullName || '').toLowerCase();
+        const dept = (b.department || '').toLowerCase();
+        const desc = (b.description || '').toLowerCase();
+        const kws  = (b.keywords || []).map(k => k.toLowerCase());
+        const facs = (b.facilities || []).map(f => f.toLowerCase());
+
+        if (name === token) tokenScore += 120;
+        else if (name.startsWith(token)) tokenScore += 85;
+        else if (name.includes(token)) tokenScore += 60;
+
+        if (full.includes(token)) tokenScore += 35;
+        if (dept.includes(token)) tokenScore += 35;
+        if (kws.some(k => k === token)) tokenScore += 55;
+        else if (kws.some(k => k.includes(token))) tokenScore += 35;
+        if (facs.some(f => f.includes(token))) tokenScore += 30;
+        if (desc.includes(token)) tokenScore += 15;
+
+        if (tokenScore === 0) return 0; // require all tokens to match
+        total += tokenScore;
+      }
+      return total;
+    }
+
+    // ── Dynamic Category Buttons ───────────────────
+    function renderCategoryButtons() {
+      const counts = { all: CAMPUS_BUILDINGS.length };
+      CAMPUS_BUILDINGS.forEach(b => {
+        counts[b.category] = (counts[b.category] || 0) + 1;
+      });
+
+      const order = ['all', 'academic', 'facility', 'residential', 'recreation', 'admin'];
+      document.getElementById('cat-row').innerHTML = order.map(catKey => {
+        const isAll = catKey === 'all';
+        const info  = isAll ? { icon: '🏛️', label: 'All' } : (CATEGORIES[catKey] || { icon: '🏢', label: catKey });
+        const count = counts[catKey] || 0;
+        const activeClass = currentCat === catKey ? 'btn-primary active' : 'btn-outline';
+        return `
+          <button type="button" class="btn ${activeClass} btn-sm cat-btn" data-cat="${catKey}">
+            ${isAll ? '' : `${info.icon} `}${info.label} (${count})
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentCat = btn.dataset.cat;
+          renderCategoryButtons();
+          doSearch(currentQuery, currentCat);
+        });
+      });
+    }
+
+    // ── Render Active Filter Pills ─────────────────
+    function renderActiveFilters() {
+      const bar = document.getElementById('active-filters');
+      const pills = [];
+      if (currentQuery) pills.push(`<span class="filter-pill">Query: "${escapeHtml(currentQuery)}"</span>`);
+      if (currentCat !== 'all') {
+        const label = (CATEGORIES[currentCat] && CATEGORIES[currentCat].label) || currentCat;
+        pills.push(`<span class="filter-pill">Category: ${escapeHtml(label)}</span>`);
+      }
+      if (userLocation) pills.push(`<span class="filter-pill">📍 Distance Enabled</span>`);
+
+      document.getElementById('active-filter-pills').innerHTML = pills.join('');
+      bar.classList.toggle('visible', pills.length > 0);
+    }
+
+    // ── Render Results ─────────────────────────────
     function renderBuildings(list, query) {
-      const grid     = document.getElementById('results-grid');
-      const notFound = document.getElementById('not-found');
-      const countEl  = document.getElementById('results-count');
+      const notFound   = document.getElementById('not-found');
+      const countEl    = document.getElementById('results-count');
       const queryLabel = document.getElementById('search-query-label');
 
-      if (query) queryLabel.textContent = ` for "${query}"`;
-      else       queryLabel.textContent = '';
-
+      queryLabel.textContent = query ? ` for "${query}"` : '';
       countEl.textContent = list.length;
 
       if (!list.length) {
-        grid.innerHTML = '';
+        resultsGrid.innerHTML = '';
         notFound.classList.add('visible');
         document.getElementById('not-found-query').textContent = query || '';
         return;
@@ -377,25 +716,31 @@
 
       notFound.classList.remove('visible');
 
-      grid.innerHTML = list.map((b, i) => {
+      resultsGrid.innerHTML = list.map((b, i) => {
         const cat = CATEGORIES[b.category] || CATEGORIES.facility;
+        const distBadge = b._distance != null
+          ? `<span class="dist-badge">📍 ${formatDistance(b._distance)} · ${estimateWalkTime(b._distance)}</span>`
+          : '';
+
         return `
-          <div class="result-card" data-animate data-animate-delay="${(i % 4) + 1}"
-               onclick="window.location='building.html?id=${b.id}'">
+          <div class="result-card" tabindex="0" role="article"
+               onclick="navigateToBuilding('${b.id}')"
+               onkeydown="if(event.key==='Enter'){navigateToBuilding('${b.id}')}">
             <div class="result-card-img"
-                 style="background:linear-gradient(135deg, ${b.color}15, ${b.color}30)">
+                 style="background:linear-gradient(135deg, ${b.color}18, ${b.color}38)">
               <span style="font-size:3rem">${b.icon}</span>
               <span class="cat-badge badge" style="background:${cat.bg};color:${cat.color}">${cat.label}</span>
+              ${distBadge}
             </div>
             <div class="result-card-body">
               <h4>${highlightText(b.name, query)}</h4>
-              <div class="dept">${b.department}</div>
-              <div style="display:flex;align-items:center;gap:16px;font-size:.8rem;color:var(--text-muted);margin-bottom:10px">
+              <div class="dept">${highlightText(b.department, query)}</div>
+              <div class="meta-row">
                 <span>🏗️ ${b.floors > 0 ? `${b.floors} Floors` : 'Open-air'}</span>
-                <span>🕐 ${b.hours.split('|')[0].trim()}</span>
+                <span>🕐 ${escapeHtml(b.hours.split('|')[0].trim())}</span>
               </div>
               <div class="tags">
-                ${(b.facilities || []).slice(0, 3).map(f => `<span class="tag">${f}</span>`).join('')}
+                ${(b.facilities || []).slice(0, 4).map(f => `<span class="tag">${highlightText(f, query)}</span>`).join('')}
               </div>
             </div>
             <div class="result-card-footer">
@@ -409,110 +754,283 @@
           </div>
         `;
       }).join('');
-
-      // Re-init animations for new elements
-      Utils.initScrollAnimations();
     }
 
-    // Highlight search term in text
-    function highlightText(text, query) {
-      if (!query) return text;
-      const re = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-      return text.replace(re, '<mark style="background:#fef08a;color:#0f172a;border-radius:3px;padding:0 2px">$1</mark>');
+    function navigateToBuilding(id) {
+      if (currentQuery) saveRecentSearch(currentQuery);
+      window.location.href = `building.html?id=${id}`;
     }
+    window.navigateToBuilding = navigateToBuilding;
 
-    // ── Search Logic ───────────────────────────────
+    // ── Main Search & Sort ─────────────────────────
     function doSearch(query, cat) {
-      let results = cat && cat !== 'all'
-        ? getBuildingsByCategory(cat)
-        : [...CAMPUS_BUILDINGS];
+      const base = cat && cat !== 'all' ? getBuildingsByCategory(cat) : [...CAMPUS_BUILDINGS];
 
-      if (query) {
-        results = results.filter(b => {
-          const q = query.toLowerCase();
-          return b.name.toLowerCase().includes(q)
-              || b.fullName.toLowerCase().includes(q)
-              || b.department.toLowerCase().includes(q)
-              || (b.keywords || []).some(k => k.includes(q));
-        });
+      let results = base.map(b => {
+        const score = scoreBuilding(b, query);
+        const dist  = userLocation ? calculateDistance(userLocation.lat, userLocation.lng, b.lat, b.lng) : null;
+        return { ...b, _score: score, _distance: dist };
+      }).filter(b => !query || b._score > 0);
+
+      const sort = document.getElementById('sort-select').value;
+      if (sort === 'distance' && userLocation) {
+        results.sort((a, b) => a._distance - b._distance);
+      } else if (sort === 'name') {
+        results.sort((a, b) => a.name.localeCompare(b.name));
+      } else if (sort === 'category') {
+        results.sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
+      } else if (sort === 'floors') {
+        results.sort((a, b) => b.floors - a.floors || a.name.localeCompare(b.name));
+      } else {
+        // Relevance: highest score first, then name
+        results.sort((a, b) => b._score - a._score || a.name.localeCompare(b.name));
       }
 
-      // Sort
-      const sort = document.getElementById('sort-select').value;
-      if (sort === 'name') results.sort((a, b) => a.name.localeCompare(b.name));
-      else results.sort((a, b) => a.category.localeCompare(b.category));
-
+      clearBtn.classList.toggle('visible', Boolean(query));
+      renderActiveFilters();
       renderBuildings(results, query);
     }
 
+    // ── Autocomplete Dropdown ──────────────────────
+    function updateAutocomplete(query) {
+      acIndex = -1;
+      const q = query.trim();
+
+      if (!q) {
+        const recents = getRecentSearches();
+        if (!recents.length) { acDropdown.classList.remove('open'); return; }
+        acItems = recents.map(r => ({ type: 'recent', value: r }));
+        acDropdown.innerHTML = `
+          <div class="ac-header">
+            <span>Recent Searches</span>
+            <button type="button" onclick="clearRecentSearches()" style="font-size:.72rem;color:var(--primary);font-weight:600">Clear</button>
+          </div>
+          ${recents.map((r, idx) => `
+            <div class="ac-item" data-idx="${idx}" role="option">
+              <span class="ac-item-icon">🕘</span>
+              <div class="ac-item-main"><div class="ac-item-title">${escapeHtml(r)}</div></div>
+              <span class="ac-item-meta">Search</span>
+            </div>
+          `).join('')}
+        `;
+        acDropdown.classList.add('open');
+        wireAcClicks();
+        return;
+      }
+
+      const matches = CAMPUS_BUILDINGS
+        .map(b => ({ ...b, _score: scoreBuilding(b, q) }))
+        .filter(b => b._score > 0)
+        .sort((a, b) => b._score - a._score)
+        .slice(0, 6);
+
+      if (!matches.length) {
+        acDropdown.classList.remove('open');
+        return;
+      }
+
+      acItems = matches.map(b => ({ type: 'building', building: b }));
+      acDropdown.innerHTML = `
+        <div class="ac-header"><span>Top Matches</span><span>Enter to search all</span></div>
+        ${matches.map((b, idx) => `
+          <div class="ac-item" data-idx="${idx}" role="option">
+            <span class="ac-item-icon">${b.icon}</span>
+            <div class="ac-item-main">
+              <div class="ac-item-title">${highlightText(b.name, q)}</div>
+              <div class="ac-item-sub">${escapeHtml(b.department)} · ${escapeHtml((b.facilities || []).slice(0, 2).join(', '))}</div>
+            </div>
+            <span class="ac-item-meta">View →</span>
+          </div>
+        `).join('')}
+      `;
+      acDropdown.classList.add('open');
+      wireAcClicks();
+    }
+
+    function wireAcClicks() {
+      acDropdown.querySelectorAll('.ac-item').forEach(el => {
+        el.addEventListener('click', () => selectAcItem(+el.dataset.idx));
+      });
+    }
+
+    function selectAcItem(idx) {
+      const item = acItems[idx];
+      if (!item) return;
+      acDropdown.classList.remove('open');
+      if (item.type === 'recent') {
+        syncQueryInputs(item.value);
+        doSearch(item.value, currentCat);
+      } else {
+        saveRecentSearch(mainInput.value.trim() || item.building.name);
+        window.location.href = `building.html?id=${item.building.id}`;
+      }
+    }
+
+    function clearRecentSearches() {
+      localStorage.removeItem(RECENT_KEY);
+      acDropdown.classList.remove('open');
+    }
+    window.clearRecentSearches = clearRecentSearches;
+
+    function syncQueryInputs(val) {
+      currentQuery = val.trim();
+      mainInput.value = val;
+      stickyInput.value = val;
+    }
+
     function resetSearch() {
-      currentQuery = '';
-      document.getElementById('main-search').value = '';
-      document.getElementById('sticky-search-input').value = '';
+      syncQueryInputs('');
+      currentCat = 'all';
+      renderCategoryButtons();
       doSearch('', currentCat);
+      acDropdown.classList.remove('open');
       window.history.pushState({}, '', 'search.html');
     }
     window.resetSearch = resetSearch;
 
-    // ── Form Submissions ───────────────────────────
+    // ── Event Listeners ────────────────────────────
+    mainInput.addEventListener('focus', () => updateAutocomplete(mainInput.value));
+
+    mainInput.addEventListener('input', Utils.debounce((e) => {
+      syncQueryInputs(e.target.value);
+      updateAutocomplete(e.target.value);
+      doSearch(currentQuery, currentCat);
+    }, 180));
+
+    stickyInput.addEventListener('input', Utils.debounce((e) => {
+      syncQueryInputs(e.target.value);
+      doSearch(currentQuery, currentCat);
+    }, 180));
+
+    clearBtn.addEventListener('click', () => {
+      syncQueryInputs('');
+      doSearch('', currentCat);
+      mainInput.focus();
+      updateAutocomplete('');
+    });
+
+    mainInput.addEventListener('keydown', (e) => {
+      if (!acDropdown.classList.contains('open')) return;
+      const items = acDropdown.querySelectorAll('.ac-item');
+      if (!items.length) return;
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        acIndex = (acIndex + 1) % items.length;
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        acIndex = (acIndex - 1 + items.length) % items.length;
+      } else if (e.key === 'Enter' && acIndex >= 0) {
+        e.preventDefault();
+        selectAcItem(acIndex);
+        return;
+      } else if (e.key === 'Escape') {
+        acDropdown.classList.remove('open');
+        return;
+      }
+      items.forEach((el, i) => el.classList.toggle('active', i === acIndex));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#search-box-wrap')) acDropdown.classList.remove('open');
+    });
+
+    // Global '/' shortcut to focus search
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+        e.preventDefault();
+        mainInput.focus();
+      }
+    });
+
     document.getElementById('main-search-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      currentQuery = document.getElementById('main-search').value.trim();
+      syncQueryInputs(mainInput.value);
+      saveRecentSearch(currentQuery);
+      acDropdown.classList.remove('open');
       doSearch(currentQuery, currentCat);
-      window.history.pushState({}, '', `search.html?q=${encodeURIComponent(currentQuery)}`);
+      window.history.pushState({}, '', currentQuery ? `search.html?q=${encodeURIComponent(currentQuery)}` : 'search.html');
     });
 
     document.getElementById('sticky-search-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      currentQuery = document.getElementById('sticky-search-input').value.trim();
-      document.getElementById('main-search').value = currentQuery;
+      syncQueryInputs(stickyInput.value);
+      saveRecentSearch(currentQuery);
       doSearch(currentQuery, currentCat);
     });
 
-    // Live search
-    document.getElementById('main-search').addEventListener('input', Utils.debounce((e) => {
-      currentQuery = e.target.value.trim();
-      doSearch(currentQuery, currentCat);
-    }, 250));
-
-    // ── Quick Chips ────────────────────────────────
+    // Quick chips
     document.querySelectorAll('.quick-chip').forEach(chip => {
       chip.addEventListener('click', () => {
-        currentQuery = chip.dataset.q;
-        document.getElementById('main-search').value = currentQuery;
+        syncQueryInputs(chip.dataset.q);
+        saveRecentSearch(currentQuery);
+        acDropdown.classList.remove('open');
         doSearch(currentQuery, currentCat);
         window.scrollTo({ top: document.querySelector('.search-content').offsetTop - 80, behavior: 'smooth' });
       });
     });
 
-    // ── Category Filter ────────────────────────────
-    document.querySelectorAll('.cat-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.cat-btn').forEach(b => {
-          b.classList.remove('active', 'btn-primary');
-          b.classList.add('btn-outline');
-        });
-        btn.classList.add('active', 'btn-primary');
-        btn.classList.remove('btn-outline');
-        currentCat = btn.dataset.cat;
-        doSearch(currentQuery, currentCat);
-      });
-    });
-
-    // ── Sort ───────────────────────────────────────
+    // Sort select
     document.getElementById('sort-select').addEventListener('change', () => doSearch(currentQuery, currentCat));
 
-    // ── Sticky search on scroll ────────────────────
+    // Grid / List View Toggle
+    const gridBtn = document.getElementById('view-grid-btn');
+    const listBtn = document.getElementById('view-list-btn');
+    gridBtn.addEventListener('click', () => {
+      resultsGrid.classList.remove('list-view');
+      gridBtn.classList.add('active');
+      listBtn.classList.remove('active');
+    });
+    listBtn.addEventListener('click', () => {
+      resultsGrid.classList.add('list-view');
+      listBtn.classList.add('active');
+      gridBtn.classList.remove('active');
+    });
+
+    // Near Me (GPS distance)
+    document.getElementById('btn-near-me').addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        Utils.showToast('Geolocation is not supported by your browser.', 'warning');
+        return;
+      }
+      const btn = document.getElementById('btn-near-me');
+      btn.disabled = true;
+      btn.textContent = '📍 Locating…';
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          btn.disabled = false;
+          btn.classList.remove('btn-outline');
+          btn.classList.add('btn-primary');
+          btn.textContent = '📍 Nearest Active';
+          const distOpt = document.getElementById('opt-sort-distance');
+          distOpt.disabled = false;
+          document.getElementById('sort-select').value = 'distance';
+          doSearch(currentQuery, currentCat);
+          Utils.showToast('Sorted by nearest campus buildings!', 'success');
+        },
+        () => {
+          btn.disabled = false;
+          btn.textContent = '📍 Near Me';
+          Utils.showToast('Could not access GPS location.', 'warning');
+        }
+      );
+    });
+
+    // Sticky search on scroll
     const heroEl = document.querySelector('.search-hero');
     const stickyEl = document.getElementById('sticky-search');
     window.addEventListener('scroll', () => {
-      const heroBottom = heroEl.getBoundingClientRect().bottom;
-      stickyEl.classList.toggle('visible', heroBottom < 80);
+      stickyEl.classList.toggle('visible', heroEl.getBoundingClientRect().bottom < 80);
     }, { passive: true });
 
-    // ── Initial Render ─────────────────────────────
-    const allBtn = document.getElementById('cat-all-btn');
-    if (allBtn) allBtn.textContent = `All (${CAMPUS_BUILDINGS.length})`;
+    // ── Init from URL Params ───────────────────────
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('q')) {
+      syncQueryInputs(params.get('q'));
+    }
+    renderCategoryButtons();
     doSearch(currentQuery, currentCat);
   </script>
 </body>

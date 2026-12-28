@@ -251,22 +251,65 @@
       margin-bottom: 20px;
     }
 
-    /* Sidebar toggle btn for mobile */
-    #sidebar-toggle {
-      display: none;
-      width: 40px;
-      height: 40px;
+    /* Top bar icon navigation */
+    .top-nav-icons {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .top-nav-icons::-webkit-scrollbar { display: none; }
+
+    .top-nav-icon {
+      width: 38px;
+      height: 38px;
       border-radius: 10px;
-      background: var(--bg-section);
-      border: 1px solid var(--border);
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.2rem;
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      background: transparent;
+      border: 1px solid transparent;
+      transition: var(--transition);
+      flex-shrink: 0;
+    }
+    .top-nav-icon:hover {
+      background: var(--primary-lighter);
+      color: var(--primary);
+      transform: translateY(-1px);
+    }
+    .top-nav-icon.active {
+      background: var(--gradient-primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.3);
+    }
+    [data-theme="dark"] .top-nav-icon:hover:not(.active) {
+      background: rgba(29, 78, 216, 0.25);
+      color: #93c5fd;
+    }
+
+    .top-nav-divider {
+      width: 1px;
+      height: 22px;
+      background: var(--border);
+      margin: 0 4px;
+      flex-shrink: 0;
+    }
+
+    .main-content {
+      margin-left: 0 !important;
+    }
+    .page-header, .page-body {
+      max-width: 1360px;
+      margin-left: auto;
+      margin-right: auto;
     }
 
     @media (max-width: 1024px) {
-      #sidebar-toggle {
-        display: flex;
+      .top-nav-icons {
+        display: none;
       }
 
       .dash-grid {
@@ -304,16 +347,30 @@
        TOP NAVBAR
   ══════════════════════════════════════════════ -->
   <div class="app-navbar">
-    <div style="display:flex;align-items:center;gap:14px">
-      <button id="sidebar-toggle">☰</button>
-      <div class="app-navbar-brand">
-        <div class="brand-icon">🧭</div>
-        <span>CampusNav</span>
-      </div>
-    </div>
+    <a href="index.html" class="app-navbar-brand">
+      <div class="brand-icon">🧭</div>
+      <span>CampusNav</span>
+    </a>
+
+    <!-- Top Bar Icons (replaces sidebar) -->
+    <nav class="top-nav-icons" aria-label="Main navigation">
+      <a href="dashboard.html" class="top-nav-icon active" title="Dashboard" aria-label="Dashboard">🏠</a>
+      <a href="search.html" class="top-nav-icon" title="Search Location" aria-label="Search Location">🔍</a>
+      <a href="map.html" class="top-nav-icon" title="Campus Map" aria-label="Campus Map">🗺️</a>
+      <span class="top-nav-divider" aria-hidden="true"></span>
+      <a href="building.html?id=aryabhatta-building" class="top-nav-icon" title="Aryabhatta Building" aria-label="Aryabhatta Building">💻</a>
+      <a href="building.html?id=library" class="top-nav-icon" title="Central Library" aria-label="Central Library">📚</a>
+      <a href="building.html?id=canteen" class="top-nav-icon" title="Central Canteen" aria-label="Central Canteen">🍽️</a>
+      <a href="building.html?id=hostel" class="top-nav-icon" title="Hostel Complex" aria-label="Hostel Complex">🏠</a>
+      <a href="building.html?id=gym" class="top-nav-icon" title="Gym" aria-label="Gym">🏋️</a>
+      <span class="top-nav-divider" aria-hidden="true"></span>
+      <a href="emergency.html" class="top-nav-icon" title="Emergency Contacts" aria-label="Emergency Contacts">🚨</a>
+      <a href="feedback.html" class="top-nav-icon" title="Feedback" aria-label="Feedback">💬</a>
+      <a href="admin.html" class="top-nav-icon" id="admin-link" style="display:none" title="Admin Panel" aria-label="Admin Panel">⚙️</a>
+    </nav>
 
     <div class="app-navbar-right">
-      <button class="theme-toggle" data-theme-toggle title="Toggle theme">🌙</button>
+      <button class="theme-toggle" data-theme-toggle title="Toggle theme" aria-label="Toggle theme">🌙</button>
 
       <!-- Notifications -->
       <div class="user-dropdown-wrapper">
@@ -358,50 +415,25 @@
           </div>
         </div>
       </div>
+
+      <button class="hamburger" id="hamburger-btn" aria-label="Toggle navigation menu"><span></span><span></span><span></span></button>
     </div>
   </div>
 
-  <!-- Sidebar Overlay -->
-  <div class="sidebar-overlay" id="sidebar-overlay"></div>
-
-  <!-- ══════════════════════════════════════════════
-       SIDEBAR
-  ══════════════════════════════════════════════ -->
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar-header">
-      <div class="sidebar-user">
-        <div class="user-avatar" id="sidebar-avatar">?</div>
-        <div class="user-info">
-          <div class="user-name" id="sidebar-name">Loading…</div>
-          <div class="user-role" id="sidebar-role">Student</div>
-        </div>
-      </div>
-    </div>
-
-    <nav class="sidebar-nav">
-      <span class="sidebar-section-label">Main Menu</span>
-      <a href="dashboard.html" class="sidebar-link active"><span class="icon">🏠</span> Dashboard</a>
-      <a href="search.html" class="sidebar-link"><span class="icon">🔍</span> Search Location</a>
-      <a href="map.html" class="sidebar-link"><span class="icon">🗺️</span> Campus Map</a>
-
-      <span class="sidebar-section-label">Campus</span>
-      <a href="building.html?id=aryabhatta-building" class="sidebar-link"><span class="icon">💻</span> Aryabhatta</a>
-      <a href="building.html?id=library" class="sidebar-link"><span class="icon">📚</span> Library</a>
-      <a href="building.html?id=canteen" class="sidebar-link"><span class="icon">🍽️</span> Canteen</a>
-      <a href="building.html?id=hostel" class="sidebar-link"><span class="icon">🏠</span> Hostel</a>
-      <a href="building.html?id=gym" class="sidebar-link"><span class="icon">🏋️</span> Gym</a>
-
-      <span class="sidebar-section-label">Support</span>
-      <a href="emergency.html" class="sidebar-link"><span class="icon">🚨</span> Emergency</a>
-      <a href="feedback.html" class="sidebar-link"><span class="icon">💬</span> Feedback</a>
-      <a href="admin.html" class="sidebar-link" id="admin-link" style="display:none"><span class="icon">⚙️</span> Admin
-        Panel</a>
-
-      <div style="padding:16px 12px;margin-top:auto">
-        <button class="btn btn-danger btn-full btn-sm" id="sidebar-logout">🚪 Sign Out</button>
-      </div>
-    </nav>
-  </aside>
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="dashboard.html">🏠 Dashboard</a>
+    <a href="search.html">🔍 Search Location</a>
+    <a href="map.html">🗺️ Campus Map</a>
+    <a href="building.html?id=aryabhatta-building">💻 Aryabhatta</a>
+    <a href="building.html?id=library">📚 Library</a>
+    <a href="building.html?id=canteen">🍽️ Canteen</a>
+    <a href="building.html?id=hostel">🏠 Hostel</a>
+    <a href="building.html?id=gym">🏋️ Gym</a>
+    <a href="emergency.html">🚨 Emergency</a>
+    <a href="feedback.html">💬 Feedback</a>
+    <a href="admin.html" id="mobile-admin-link" style="display:none">⚙️ Admin Panel</a>
+  </div>
 
   <!-- ══════════════════════════════════════════════
        MAIN CONTENT
@@ -616,15 +648,14 @@
       document.getElementById('welcome-msg').textContent = `Welcome back, ${name.split(' ')[0]}! 👋`;
       document.getElementById('navbar-user-name').textContent = name.split(' ')[0];
       document.getElementById('navbar-avatar').textContent = initial;
-      document.getElementById('sidebar-avatar').textContent = initial;
-      document.getElementById('sidebar-name').textContent = name;
-      document.getElementById('sidebar-role').textContent = role.charAt(0).toUpperCase() + role.slice(1);
       document.getElementById('dropdown-name').textContent = name;
       document.getElementById('dropdown-email').textContent = user.email || '';
       document.getElementById('dropdown-role').textContent = role;
 
       if (role === 'admin') {
-        document.getElementById('admin-link').style.display = 'flex';
+        document.getElementById('admin-link').style.display = 'inline-flex';
+        const mobAdmin = document.getElementById('mobile-admin-link');
+        if (mobAdmin) mobAdmin.style.display = 'block';
       }
 
       // Load user count
@@ -790,7 +821,6 @@
     }
 
     document.getElementById('logout-btn').addEventListener('click', doLogout);
-    document.getElementById('sidebar-logout').addEventListener('click', doLogout);
   </script>
 </body>
 
