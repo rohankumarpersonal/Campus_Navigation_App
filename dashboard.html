@@ -193,6 +193,11 @@
       margin-bottom: 28px;
     }
 
+    .search-widget .card:hover {
+      transform: none;
+      box-shadow: var(--shadow-md);
+    }
+
     /* Mini Map Preview */
     .mini-map {
       background: linear-gradient(135deg, #e0f2fe, #bfdbfe);
@@ -259,7 +264,10 @@
       overflow-x: auto;
       scrollbar-width: none;
     }
-    .top-nav-icons::-webkit-scrollbar { display: none; }
+
+    .top-nav-icons::-webkit-scrollbar {
+      display: none;
+    }
 
     .top-nav-icon {
       width: 38px;
@@ -275,16 +283,19 @@
       transition: var(--transition);
       flex-shrink: 0;
     }
+
     .top-nav-icon:hover {
       background: var(--primary-lighter);
       color: var(--primary);
       transform: translateY(-1px);
     }
+
     .top-nav-icon.active {
       background: var(--gradient-primary);
       color: #fff;
       box-shadow: 0 4px 12px rgba(29, 78, 216, 0.3);
     }
+
     [data-theme="dark"] .top-nav-icon:hover:not(.active) {
       background: rgba(29, 78, 216, 0.25);
       color: #93c5fd;
@@ -301,7 +312,9 @@
     .main-content {
       margin-left: 0 !important;
     }
-    .page-header, .page-body {
+
+    .page-header,
+    .page-body {
       max-width: 1360px;
       margin-left: auto;
       margin-right: auto;
@@ -358,15 +371,19 @@
       <a href="search.html" class="top-nav-icon" title="Search Location" aria-label="Search Location">🔍</a>
       <a href="map.html" class="top-nav-icon" title="Campus Map" aria-label="Campus Map">🗺️</a>
       <span class="top-nav-divider" aria-hidden="true"></span>
-      <a href="building.html?id=aryabhatta-building" class="top-nav-icon" title="Aryabhatta Building" aria-label="Aryabhatta Building">💻</a>
-      <a href="building.html?id=library" class="top-nav-icon" title="Central Library" aria-label="Central Library">📚</a>
-      <a href="building.html?id=canteen" class="top-nav-icon" title="Central Canteen" aria-label="Central Canteen">🍽️</a>
+      <a href="building.html?id=aryabhatta-building" class="top-nav-icon" title="Aryabhatta Building"
+        aria-label="Aryabhatta Building">💻</a>
+      <a href="building.html?id=library" class="top-nav-icon" title="Central Library"
+        aria-label="Central Library">📚</a>
+      <a href="building.html?id=canteen" class="top-nav-icon" title="Central Canteen"
+        aria-label="Central Canteen">🍽️</a>
       <a href="building.html?id=hostel" class="top-nav-icon" title="Hostel Complex" aria-label="Hostel Complex">🏠</a>
       <a href="building.html?id=gym" class="top-nav-icon" title="Gym" aria-label="Gym">🏋️</a>
       <span class="top-nav-divider" aria-hidden="true"></span>
       <a href="emergency.html" class="top-nav-icon" title="Emergency Contacts" aria-label="Emergency Contacts">🚨</a>
       <a href="feedback.html" class="top-nav-icon" title="Feedback" aria-label="Feedback">💬</a>
-      <a href="admin.html" class="top-nav-icon" id="admin-link" style="display:none" title="Admin Panel" aria-label="Admin Panel">⚙️</a>
+      <a href="admin.html" class="top-nav-icon" id="admin-link" style="display:none" title="Admin Panel"
+        aria-label="Admin Panel">⚙️</a>
     </nav>
 
     <div class="app-navbar-right">
@@ -379,11 +396,14 @@
           <span class="notif-badge" id="notif-badge"></span>
         </button>
         <div class="user-dropdown-menu" id="notif-menu" style="min-width:260px">
-          <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+          <div
+            style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
             <strong style="font-size:.88rem">Notifications</strong>
-            <button type="button" id="mark-notifs-read" style="font-size:.75rem;color:var(--primary);font-weight:600">Mark read</button>
+            <button type="button" id="mark-notifs-read"
+              style="font-size:.75rem;color:var(--primary);font-weight:600">Mark read</button>
           </div>
-          <div style="padding:12px 16px;font-size:.82rem;color:var(--text-secondary);border-bottom:1px solid var(--border)">
+          <div
+            style="padding:12px 16px;font-size:.82rem;color:var(--text-secondary);border-bottom:1px solid var(--border)">
             🧭 <strong>13 campus buildings</strong> are mapped and ready for navigation.
           </div>
           <div style="padding:12px 16px;font-size:.82rem;color:var(--text-secondary)">
@@ -416,7 +436,8 @@
         </div>
       </div>
 
-      <button class="hamburger" id="hamburger-btn" aria-label="Toggle navigation menu"><span></span><span></span><span></span></button>
+      <button class="hamburger" id="hamburger-btn"
+        aria-label="Toggle navigation menu"><span></span><span></span><span></span></button>
     </div>
   </div>
 
