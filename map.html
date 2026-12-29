@@ -591,6 +591,7 @@
     let userLocationInfoWindow = null;
     let locationWatchId = null;
     let locationEnabled = true;
+    let pendingUserLocation = null;
     let selectedBuilding = null;
 
     // ── Demo Map (no API key) ──────────────────────
@@ -628,8 +629,13 @@
       map = MapConfig.initMap('map-container');
       markers = MapConfig.addBuildingMarkers(map, CAMPUS_BUILDINGS, onBuildingClick);
 
-      // Show user's own live location pin on by default
-      startUserLocationTracking(false);
+      const hasTargetParam = new URLSearchParams(window.location.search).has('to');
+      // If location already resolved before map finished loading, place pin immediately
+      if (pendingUserLocation) {
+        updateUserLocationPin(pendingUserLocation.lat, pendingUserLocation.lng, pendingUserLocation.accuracy, !hasTargetParam);
+      }
+      // Keep live tracking active
+      startUserLocationTracking(!hasTargetParam, false);
 
       const params = new URLSearchParams(window.location.search);
       if (params.has('to')) {
@@ -742,34 +748,43 @@
     document.getElementById('btn-clear-route').addEventListener('click', clearRoute);
 
     // ── My Location (ON by default) ─────────────────
+    function showLocationBanner(message) {
+      const banner = document.getElementById('no-location-banner');
+      if (!banner) return;
+      banner.textContent = message;
+      banner.style.display = 'block';
+      setTimeout(() => { banner.style.display = 'none'; }, 6000);
+    }
+
     function updateUserLocationPin(lat, lng, accuracy, centerMap) {
+      pendingUserLocation = { lat, lng, accuracy };
       if (!map) return;
       const latlng = { lat, lng };
 
       if (!userMarker) {
-        const userPinSvg = `
-          <svg xmlns="http://www.w3.org/2000/svg" width="38" height="46" viewBox="0 0 38 46">
-            <path d="M19 2C10.7 2 4 8.7 4 17c0 11.2 15 27 15 27s15-15.8 15-27C34 8.7 27.3 2 19 2z"
-                  fill="#2563eb" stroke="#ffffff" stroke-width="3"/>
-            <circle cx="19" cy="17" r="6" fill="#ffffff"/>
-            <circle cx="19" cy="17" r="3" fill="#06b6d4"/>
-          </svg>
-        `.trim();
-
         userMarker = new google.maps.Marker({
           position: latlng,
           map,
           title: 'You are here',
           zIndex: 9999,
-          optimized: false,
+          animation: google.maps.Animation.DROP,
           icon: {
-            url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(userPinSvg),
-            scaledSize: new google.maps.Size(38, 46),
-            anchor: new google.maps.Point(19, 44),
+            path: 'M 0,0 C -2,-20 -10,-22 -10,-30 A 10,10 0 1,1 10,-30 C 10,-22 2,-20 0,0 z',
+            fillColor: '#2563eb',
+            fillOpacity: 1,
+            strokeColor: '#ffffff',
+            strokeWeight: 2.5,
+            scale: 1.25,
+            labelOrigin: new google.maps.Point(0, -30),
+          },
+          label: {
+            text: '●',
+            color: '#ffffff',
+            fontSize: '11px',
           },
         });
         userLocationInfoWindow = new google.maps.InfoWindow({
-          content: '<div style="font-family:Inter,sans-serif;padding:4px 6px;color:#0f172a"><strong>Your Location</strong><div style="font-size:0.78rem;color:#64748b;margin-top:2px">Live GPS position</div></div>',
+          content: '<div style="font-family:Inter,sans-serif;padding:4px 6px;color:#0f172a"><strong>📍 Your Location</strong><div style="font-size:0.78rem;color:#64748b;margin-top:2px">Live GPS position</div></div>',
         });
         userMarker.addListener('click', () => userLocationInfoWindow.open(map, userMarker));
       } else {
@@ -783,6 +798,7 @@
             map,
             center: latlng,
             radius: accuracy,
+            zIndex: 1,
             fillColor: '#3b82f6',
             fillOpacity: 0.12,
             strokeColor: '#3b82f6',
@@ -798,13 +814,44 @@
       }
 
       if (centerMap) {
-        map.setCenter(latlng);
-        map.setZoom(18);
+        map.panTo(latlng);
+        if (map.getZoom() < 17) map.setZoom(18);
       }
     }
 
-    function startUserLocationTracking(centerOnUpdate = false) {
-      if (!navigator.geolocation) return;
+    function handleGeoError(err, showFeedback, centerOnUpdate) {
+      if (!window.isSecureContext) {
+        const msg = 'Location requires HTTPS or http://localhost.';
+        showLocationBanner(msg);
+        if (showFeedback) Utils.showToast(msg, 'warning');
+        return;
+      }
+      if (err && err.code === 1) {
+        const msg = 'Location blocked in browser. Allow Location in site settings (lock icon in address bar).';
+        showLocationBanner(msg);
+        if (showFeedback) Utils.showToast(msg, 'warning');
+        return;
+      }
+      // Fallback for desktop/laptop when high-accuracy GPS times out or is unavailable
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          updateUserLocationPin(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy, centerOnUpdate);
+          if (showFeedback) Utils.showToast('Centered on your location', 'success');
+        },
+        () => {
+          const msg = 'Unable to detect your location. Check device Location settings.';
+          showLocationBanner(msg);
+          if (showFeedback) Utils.showToast(msg, 'warning');
+        },
+        { enableHighAccuracy: false, maximumAge: 60000, timeout: 15000 }
+      );
+    }
+
+    function startUserLocationTracking(centerOnUpdate = false, showFeedback = false) {
+      if (!navigator.geolocation) {
+        showLocationBanner('Geolocation is not supported by your browser.');
+        return;
+      }
       locationEnabled = true;
       const btn = document.getElementById('btn-my-location');
       if (btn) {
@@ -815,12 +862,10 @@
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           updateUserLocationPin(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy, centerOnUpdate);
-          if (centerOnUpdate) Utils.showToast('Centered on your location', 'success');
+          if (showFeedback) Utils.showToast('Centered on your location', 'success');
         },
-        () => {
-          if (centerOnUpdate) Utils.showToast('Could not access location. Please enable GPS.', 'warning');
-        },
-        { enableHighAccuracy: true, timeout: 10000 }
+        (err) => handleGeoError(err, showFeedback, centerOnUpdate),
+        { enableHighAccuracy: true, maximumAge: 10000, timeout: 10000 }
       );
 
       if (locationWatchId === null) {
@@ -831,13 +876,16 @@
             }
           },
           () => {},
-          { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
+          { enableHighAccuracy: false, maximumAge: 15000, timeout: 15000 }
         );
       }
     }
 
+    // Request browser location permission immediately on page load
+    startUserLocationTracking(!new URLSearchParams(window.location.search).has('to'), false);
+
     document.getElementById('btn-my-location').addEventListener('click', () => {
-      startUserLocationTracking(true);
+      startUserLocationTracking(true, true);
     });
 
     // ── Search ─────────────────────────────────────
