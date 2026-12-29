@@ -14,12 +14,25 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700&display=swap"
     rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
 
   <style>
     html,
     body {
       height: 100%;
       overflow: hidden;
+    }
+
+    /* Navbar links with Lucide icons + labels */
+    .navbar-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .navbar-links a svg { width: 16px; height: 16px; }
+    .navbar-brand .brand-icon {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
     }
 
     /* Full-screen map layout */
@@ -30,7 +43,6 @@
       padding-top: var(--navbar-height);
     }
 
-    /* Map wrapper takes remaining height */
     .map-wrapper {
       position: relative;
       flex: 1;
@@ -40,130 +52,238 @@
     #map-container {
       width: 100%;
       height: 100%;
-      background: #e8eaf6;
+      background: #f1f5f9;
     }
 
-    /* Floating search overlay */
+    /* Google Maps-style top-left search + quick chips */
     .map-search-overlay {
       position: absolute;
       top: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: min(580px, calc(100% - 32px));
-      z-index: 10;
+      left: 16px;
+      width: min(400px, calc(100% - 32px));
+      z-index: 15;
     }
 
     .map-search-card {
       background: var(--bg-card);
-      backdrop-filter: blur(20px);
       border: 1px solid var(--border);
-      border-radius: var(--radius-xl);
-      padding: 16px 20px;
-      box-shadow: var(--shadow-xl);
+      border-radius: 16px;
+      padding: 8px 10px;
+      box-shadow: var(--shadow-lg);
     }
 
     .map-search-inner {
       display: flex;
-      gap: 10px;
+      align-items: center;
+      gap: 8px;
     }
+
+    .map-search-icon {
+      color: var(--text-muted);
+      display: inline-flex;
+      padding-left: 6px;
+      flex-shrink: 0;
+    }
+    .map-search-icon svg { width: 18px; height: 18px; }
 
     .map-search-inner input {
       flex: 1;
-      padding: 12px 16px;
-      background: var(--bg-input);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-md);
+      padding: 8px 4px;
+      background: transparent;
+      border: none;
       outline: none;
-      font-size: .95rem;
+      font-size: .92rem;
       color: var(--text-primary);
-      transition: var(--transition);
+      min-width: 0;
     }
+    .map-search-inner input::placeholder { color: var(--text-muted); }
 
-    .map-search-inner input:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(29, 78, 216, .12);
+    /* Quick place chips below search */
+    .map-quick-chips {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
     }
+    .map-quick-chips::-webkit-scrollbar { display: none; }
+
+    .map-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-size: .78rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: border-color 0.2s var(--ease), background 0.2s var(--ease), transform 0.2s var(--ease);
+    }
+    .map-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      transform: translateY(-1px);
+    }
+    .map-chip svg { width: 13px; height: 13px; color: var(--primary); }
 
     /* Search results dropdown */
     #search-results {
       background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-lg);
-      max-height: 280px;
+      border-top: 1px solid var(--border);
+      border-radius: 0 0 12px 12px;
+      max-height: 260px;
       overflow-y: auto;
       margin-top: 8px;
       display: none;
     }
-
-    #search-results.open {
-      display: block;
-      animation: slideDown .2s ease;
-    }
+    #search-results.open { display: block; animation: slideDown .18s ease; }
 
     .search-result-item {
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 12px 16px;
+      padding: 10px 12px;
       cursor: pointer;
       border-bottom: 1px solid var(--border);
-      transition: var(--transition);
+      transition: background 0.15s var(--ease);
     }
+    .search-result-item:last-child { border-bottom: none; }
+    .search-result-item:hover { background: var(--bg-section); }
+    .search-result-item .result-icon { font-size: 1.2rem; flex-shrink: 0; }
+    .search-result-item .result-name { font-weight: 600; font-size: .88rem; color: var(--text-primary); }
+    .search-result-item .result-dept { font-size: .76rem; color: var(--text-muted); }
 
-    .search-result-item:last-child {
-      border-bottom: none;
-    }
-
-    .search-result-item:hover {
-      background: var(--bg-section);
-    }
-
-    .search-result-item .result-icon {
-      font-size: 1.3rem;
-      flex-shrink: 0;
-    }
-
-    .search-result-item .result-name {
-      font-weight: 600;
-      font-size: .9rem;
-    }
-
-    .search-result-item .result-dept {
-      font-size: .78rem;
-      color: var(--text-muted);
-    }
-
-    /* Info panel */
-    .map-info-panel {
+    /* Google Maps-style Bottom-Left Layers Button */
+    .map-layers-btn {
       position: absolute;
       bottom: 24px;
       left: 16px;
+      width: 68px;
+      height: 68px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #1e293b 0%, #0f766e 100%);
+      border: 2px solid #ffffff;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 6px;
+      z-index: 15;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+    }
+    .map-layers-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-xl); }
+    .map-layers-btn.satellite-active {
+      background: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 100%);
+    }
+    .map-layers-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: rgba(11, 18, 21, 0.78);
+      color: #ffffff;
+      font-size: .68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      width: 100%;
+    }
+    .map-layers-label svg { width: 11px; height: 11px; }
+
+    /* Google Maps-style Bottom-Right Vertical Controls */
+    .map-controls-panel {
+      position: absolute;
+      right: 16px;
+      bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 15;
+    }
+
+    .map-ctrl-group {
       background: var(--bg-card);
-      backdrop-filter: blur(16px);
       border: 1px solid var(--border);
-      border-radius: var(--radius-xl);
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .map-ctrl-btn {
+      width: 40px;
+      height: 40px;
+      background: transparent;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s var(--ease), color 0.15s var(--ease);
+      border-bottom: 1px solid var(--border);
+    }
+    .map-ctrl-btn:last-child { border-bottom: none; }
+    .map-ctrl-btn:hover { background: var(--bg-section); color: var(--primary); }
+    .map-ctrl-btn svg { width: 18px; height: 18px; }
+    .map-ctrl-btn.active { color: var(--primary); }
+
+    /* Compact Building Legend (top-right) */
+    .map-legend {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow-md);
+      z-index: 12;
+      font-size: .78rem;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 2px 0;
+      color: var(--text-secondary);
+    }
+    .legend-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+    /* Info panel (positioned cleanly below search bar on desktop, bottom sheet on mobile) */
+    .map-info-panel {
+      position: absolute;
+      top: 118px;
+      left: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
       box-shadow: var(--shadow-xl);
       padding: 0;
-      width: 300px;
-      z-index: 10;
+      width: min(340px, calc(100% - 32px));
+      z-index: 14;
       overflow: hidden;
       display: none;
     }
 
     .info-panel-header {
-      background: var(--gradient-primary);
-      color: #fff;
-      padding: 16px 18px;
+      background: var(--bg-section);
+      border-bottom: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 14px 16px;
       display: flex;
       align-items: flex-start;
       gap: 12px;
     }
-
-    .info-panel-body {
-      padding: 16px 18px;
-    }
-
+    .info-panel-body { padding: 14px 16px; }
     .info-row {
       display: flex;
       align-items: center;
@@ -173,14 +293,10 @@
       color: var(--text-secondary);
       border-bottom: 1px solid var(--border);
     }
-
-    .info-row:last-child {
-      border-bottom: none;
-    }
-
+    .info-row:last-child { border-bottom: none; }
     .info-row .label {
       color: var(--text-muted);
-      font-size: .76rem;
+      font-size: .74rem;
       text-transform: uppercase;
       letter-spacing: .05em;
       min-width: 60px;
@@ -190,104 +306,35 @@
     .map-route-panel {
       position: absolute;
       bottom: 24px;
-      right: 16px;
+      right: 70px;
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: var(--radius-xl);
+      border-radius: 16px;
       box-shadow: var(--shadow-xl);
-      padding: 18px;
+      padding: 16px;
       width: 240px;
-      z-index: 10;
+      z-index: 14;
       display: none;
     }
 
-    /* Map controls */
-    .map-controls-panel {
-      position: absolute;
-      right: 16px;
-      top: 50%;
-      transform: translateY(-50%);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      z-index: 10;
-    }
-
-    .map-ctrl-btn {
-      width: 44px;
-      height: 44px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-md);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.1rem;
-      cursor: pointer;
-      transition: var(--transition);
-    }
-
-    .map-ctrl-btn:hover {
-      background: var(--primary-lighter);
-      transform: scale(1.08);
-    }
-
-    .map-ctrl-btn.active {
-      background: var(--gradient-primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
-    /* Building legend */
-    .map-legend {
-      position: absolute;
-      top: 100px;
-      left: 16px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 12px 16px;
-      box-shadow: var(--shadow-md);
-      z-index: 10;
-      font-size: .8rem;
-    }
-
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 3px 0;
-      color: var(--text-secondary);
-    }
-
-    .legend-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    /* Location not available */
     .no-location-banner {
       position: absolute;
-      bottom: 80px;
+      bottom: 24px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(0, 0, 0, .75);
-      color: #fff;
+      background: rgba(11, 18, 21, .88);
+      color: #F1F5F9;
       padding: 8px 18px;
       border-radius: var(--radius-full);
       font-size: .82rem;
-      z-index: 10;
+      z-index: 15;
       display: none;
     }
 
-    /* Placeholder map (when API key not set) */
     .map-placeholder {
       width: 100%;
       height: 100%;
-      background: linear-gradient(135deg, #e0f2fe 0%, #bfdbfe 50%, #dbeafe 100%);
+      background: var(--bg-section);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -296,40 +343,35 @@
       font-family: 'Inter', sans-serif;
     }
 
-    [data-theme="dark"] .map-placeholder {
-      background: linear-gradient(135deg, #0f172a, #1e3a8a, #0c4a6e);
-    }
-
     /* Responsive */
     @media (max-width: 900px) {
-      .map-legend {
-        display: none;
-      }
+      .map-legend { display: none; }
     }
 
     @media (max-width: 768px) {
       .map-info-panel {
-        width: calc(100% - 32px);
-        left: 16px;
+        top: auto;
         bottom: 16px;
+        left: 16px;
+        width: calc(100% - 80px);
       }
-
       .map-route-panel {
-        width: calc(100% - 32px);
+        width: calc(100% - 80px);
         left: 16px;
-        right: 16px;
+        right: auto;
         bottom: 16px;
       }
-
+      .map-layers-btn {
+        display: none;
+      }
       .map-controls-panel {
-        right: 8px;
+        right: 12px;
+        bottom: 16px;
       }
     }
 
     @media (max-width: 600px) {
-      .navbar-actions .btn-primary {
-        display: none;
-      }
+      .navbar-actions .btn-primary { display: none; }
     }
   </style>
 </head>
@@ -341,36 +383,38 @@
   ══════════════════════════════════════════════ -->
   <nav class="navbar" id="navbar">
     <div class="navbar-inner">
-      <div style="display:flex;align-items:center;gap:12px">
-        <a href="dashboard.html" class="btn btn-glass btn-sm">← Back</a>
+      <div style="display:flex;align-items:center;gap:10px">
+        <a href="dashboard.html" class="btn btn-glass btn-sm" aria-label="Back to Dashboard">
+          <i data-lucide="arrow-left" style="width:15px;height:15px"></i> Back
+        </a>
         <a href="index.html" class="navbar-brand">
-          <div class="brand-icon">🧭</div>
+          <div class="brand-icon"><i data-lucide="compass" style="width:18px;height:18px"></i></div>
           <span>CampusNav</span>
         </a>
       </div>
 
       <ul class="navbar-links">
-        <li><a href="dashboard.html">Dashboard</a></li>
-        <li><a href="map.html" class="active">Map</a></li>
-        <li><a href="search.html">Search</a></li>
-        <li><a href="emergency.html">Emergency</a></li>
+        <li><a href="dashboard.html"><i data-lucide="layout-dashboard"></i> Dashboard</a></li>
+        <li><a href="map.html" class="active"><i data-lucide="map"></i> Map</a></li>
+        <li><a href="search.html"><i data-lucide="search"></i> Search</a></li>
+        <li><a href="emergency.html"><i data-lucide="siren"></i> Emergency</a></li>
       </ul>
 
       <div class="navbar-actions">
-        <button class="theme-toggle" data-theme-toggle title="Toggle theme">🌙</button>
+        <button class="theme-toggle" data-theme-toggle title="Toggle theme" aria-label="Toggle theme">🌙</button>
         <a href="dashboard.html" class="btn btn-primary btn-sm">Dashboard</a>
-        <button class="hamburger" id="hamburger-btn"><span></span><span></span><span></span></button>
+        <button class="hamburger" id="hamburger-btn" aria-label="Toggle navigation menu"><span></span><span></span><span></span></button>
       </div>
     </div>
   </nav>
 
   <!-- Mobile menu -->
   <div class="mobile-menu" id="mobile-menu">
-    <a href="dashboard.html">🏠 Dashboard</a>
-    <a href="map.html">🗺️ Map</a>
-    <a href="search.html">🔍 Search</a>
-    <a href="emergency.html">🚨 Emergency</a>
-    <a href="feedback.html">💬 Feedback</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="map.html">Map</a>
+    <a href="search.html">Search</a>
+    <a href="emergency.html">Emergency</a>
+    <a href="feedback.html">Feedback</a>
   </div>
 
   <!-- ══════════════════════════════════════════════
@@ -381,106 +425,123 @@
 
       <!-- Google Map Container -->
       <div id="map-container">
-        <!-- Placeholder shown until Google Maps loads -->
         <div class="map-placeholder" id="map-placeholder">
-          <div style="font-size:5rem;animation:float 4s ease-in-out infinite">🗺️</div>
-          <div style="text-align:center">
+          <div style="text-align:center;padding:24px">
             <h2 style="color:var(--text-primary)">Interactive Campus Map</h2>
-            <p style="color:var(--text-muted);max-width:400px;margin:8px auto 24px">
-              Replace <strong>YOUR_GOOGLE_MAPS_API_KEY</strong> in this file with your actual
-              Google Maps API key to enable the interactive map.
+            <p style="color:var(--text-muted);max-width:400px;margin:8px auto 20px">
+              Select any campus building below to view details and directions.
             </p>
-            <a href="https://console.cloud.google.com/" target="_blank" class="btn btn-primary">
-              Get API Key →
-            </a>
           </div>
-
-          <!-- Simulated building markers -->
-          <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:600px;margin-top:20px">
-            <!-- populated by JS -->
-          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:600px"></div>
         </div>
       </div>
 
-      <!-- ── Search Overlay ──────────────────────── -->
+      <!-- ── Top-Left Search & Quick Building Chips ── -->
       <div class="map-search-overlay">
         <div class="map-search-card">
           <div class="map-search-inner">
-            <input type="text" id="map-search-input" placeholder="🔍 Search buildings, departments…"
-              autocomplete="off" />
-            <button class="btn btn-primary btn-sm" id="btn-my-location" title="My Location (Active)"
-              aria-pressed="true">📍</button>
-            <button class="btn btn-outline btn-sm" id="btn-clear-route" title="Clear Route"
-              style="display:none">✕</button>
+            <span class="map-search-icon"><i data-lucide="search"></i></span>
+            <input type="text" id="map-search-input" placeholder="Search campus buildings, labs…" autocomplete="off" />
+            <button class="btn btn-outline btn-sm" id="btn-clear-route" title="Clear Route" style="display:none;padding:6px 10px">
+              <i data-lucide="x" style="width:14px;height:14px"></i>
+            </button>
           </div>
           <div id="search-results"></div>
         </div>
+
+        <div class="map-quick-chips" aria-label="Quick campus locations">
+          <button type="button" class="map-chip" onclick="selectBuilding('library')"><i data-lucide="book-open"></i> Library</button>
+          <button type="button" class="map-chip" onclick="selectBuilding('aryabhatta-building')"><i data-lucide="cpu"></i> Aryabhatta</button>
+          <button type="button" class="map-chip" onclick="selectBuilding('canteen')"><i data-lucide="utensils"></i> Canteen</button>
+          <button type="button" class="map-chip" onclick="selectBuilding('hostel')"><i data-lucide="home"></i> Hostel</button>
+          <button type="button" class="map-chip" onclick="selectBuilding('admin-office')"><i data-lucide="landmark"></i> Admin</button>
+        </div>
       </div>
 
-      <!-- ── Legend ──────────────────────────────── -->
+      <!-- ── Compact Legend ──────────────────────── -->
       <div class="map-legend">
-        <div style="font-weight:700;font-size:.82rem;margin-bottom:8px;color:var(--text-primary)">📍 Building Types
-        </div>
+        <div style="font-weight:700;font-size:.8rem;margin-bottom:6px;color:var(--text-primary)">Building Types</div>
         <div class="legend-item"><span class="legend-dot" style="background:#1d4ed8"></span> Academic</div>
         <div class="legend-item"><span class="legend-dot" style="background:#059669"></span> Facility</div>
         <div class="legend-item"><span class="legend-dot" style="background:#7c3aed"></span> Residential</div>
         <div class="legend-item"><span class="legend-dot" style="background:#16a34a"></span> Recreation</div>
         <div class="legend-item"><span class="legend-dot" style="background:#be185d"></span> Admin</div>
-        <div class="legend-item"><span class="legend-dot" style="background:#3b82f6"></span> Your Location</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#2563eb"></span> Your Location</div>
       </div>
 
-      <!-- ── Map Controls ─────────────────────────── -->
+      <!-- ── Bottom-Left Layers Switcher ─────────── -->
+      <button type="button" class="map-layers-btn" id="btn-satellite" title="Toggle Satellite / Map Layers" aria-label="Toggle map layers">
+        <span class="map-layers-label"><i data-lucide="layers"></i> Layers</span>
+      </button>
+
+      <!-- ── Bottom-Right Map Controls ───────────── -->
       <div class="map-controls-panel">
-        <button class="map-ctrl-btn" id="btn-zoom-in" title="Zoom In">+</button>
-        <button class="map-ctrl-btn" id="btn-zoom-out" title="Zoom Out">−</button>
-        <button class="map-ctrl-btn" id="btn-center" title="Center Map">⊙</button>
-        <button class="map-ctrl-btn" id="btn-satellite" title="Satellite View">🛰️</button>
+        <div class="map-ctrl-group">
+          <button class="map-ctrl-btn active" id="btn-my-location" title="My Location" aria-label="Center on my location" aria-pressed="true">
+            <i data-lucide="locate-fixed"></i>
+          </button>
+          <button class="map-ctrl-btn" id="btn-center" title="Center Campus" aria-label="Center on campus">
+            <i data-lucide="compass"></i>
+          </button>
+        </div>
+        <div class="map-ctrl-group">
+          <button class="map-ctrl-btn" id="btn-zoom-in" title="Zoom In" aria-label="Zoom in">
+            <i data-lucide="plus"></i>
+          </button>
+          <button class="map-ctrl-btn" id="btn-zoom-out" title="Zoom Out" aria-label="Zoom out">
+            <i data-lucide="minus"></i>
+          </button>
+        </div>
       </div>
 
       <!-- ── Building Info Panel ──────────────────── -->
       <div class="map-info-panel" id="info-panel">
         <div class="info-panel-header">
-          <span style="font-size:2rem" id="ip-icon">🏛️</span>
-          <div>
-            <div style="font-weight:700;font-size:1rem" id="ip-name">Building</div>
-            <div style="opacity:.8;font-size:.82rem" id="ip-dept">Department</div>
+          <span style="font-size:1.75rem" id="ip-icon">🏛️</span>
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:700;font-size:.98rem;color:var(--text-primary)" id="ip-name">Building</div>
+            <div style="color:var(--text-muted);font-size:.8rem" id="ip-dept">Department</div>
           </div>
+          <button class="btn btn-glass btn-sm" onclick="closeInfoPanel()" aria-label="Close building info" style="padding:4px 8px">✕</button>
         </div>
         <div class="info-panel-body">
           <div class="info-row"><span class="label">Floors</span> <span id="ip-floors">—</span></div>
-          <div class="info-row"><span class="label">Hours</span> <span id="ip-hours" style="font-size:.8rem">—</span>
-          </div>
+          <div class="info-row"><span class="label">Hours</span> <span id="ip-hours" style="font-size:.8rem">—</span></div>
           <div class="info-row"><span class="label">Contact</span><span id="ip-contact">—</span></div>
 
-          <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
-            <a href="#" class="btn btn-primary btn-sm" id="ip-navigate" style="flex:1">🧭 Navigate</a>
-            <a href="#" class="btn btn-outline btn-sm" id="ip-details" style="flex:1">ℹ️ Details</a>
-            <button class="btn btn-glass btn-sm" onclick="closeInfoPanel()">✕</button>
+          <div style="display:flex;gap:8px;margin-top:14px">
+            <a href="#" class="btn btn-primary btn-sm" id="ip-navigate" style="flex:1">
+              <i data-lucide="navigation" style="width:14px;height:14px"></i> Navigate
+            </a>
+            <a href="#" class="btn btn-outline btn-sm" id="ip-details" style="flex:1">
+              <i data-lucide="info" style="width:14px;height:14px"></i> Details
+            </a>
           </div>
         </div>
       </div>
 
       <!-- ── Route Panel ───────────────────────────── -->
       <div class="map-route-panel" id="route-panel">
-        <div style="font-weight:700;font-size:.95rem;margin-bottom:12px">🧭 Navigation</div>
-        <div class="info-row"><span class="label">To</span><span id="rp-dest"
-            style="font-size:.85rem;font-weight:600">—</span></div>
+        <div style="font-weight:700;font-size:.92rem;margin-bottom:10px;color:var(--text-primary);display:flex;align-items:center;gap:6px">
+          <i data-lucide="navigation" style="width:16px;height:16px;color:var(--primary)"></i> Walking Route
+        </div>
+        <div class="info-row"><span class="label">To</span><span id="rp-dest" style="font-size:.85rem;font-weight:600">—</span></div>
         <div style="display:flex;gap:16px;margin:12px 0">
           <div style="text-align:center;flex:1">
-            <div style="font-size:1.4rem;font-weight:800;color:var(--primary)" id="rp-distance">—</div>
+            <div style="font-size:1.35rem;font-weight:800;color:var(--primary)" id="rp-distance">—</div>
             <div style="font-size:.75rem;color:var(--text-muted)">Distance</div>
           </div>
           <div style="text-align:center;flex:1">
-            <div style="font-size:1.4rem;font-weight:800;color:var(--success)" id="rp-time">—</div>
+            <div style="font-size:1.35rem;font-weight:800;color:var(--success)" id="rp-time">—</div>
             <div style="font-size:.75rem;color:var(--text-muted)">Walk Time</div>
           </div>
         </div>
-        <button class="btn btn-danger btn-full btn-sm" onclick="clearRoute()">✕ Cancel Route</button>
+        <button class="btn btn-danger btn-full btn-sm" onclick="clearRoute()">Cancel Route</button>
       </div>
 
       <!-- No location banner -->
       <div class="no-location-banner" id="no-location-banner">
-        📍 Location access denied. Enable location for navigation.
+        Location access denied. Enable GPS for live navigation.
       </div>
 
     </div>
@@ -499,6 +560,11 @@
   <script src="js/utils.js"></script>
 
   <script>
+    if (window.lucide) lucide.createIcons();
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+    });
+
     // ── Google Maps Loader ──────────────────────────
     const MAPS_API_KEY = "AIzaSyCo5-_Tbp_Z-rkBTvckRvaEpdShIvkz__s";
 
@@ -509,7 +575,6 @@
       script.onerror = () => initDemoMap();
       document.head.appendChild(script);
     } else {
-      // Demo mode — show placeholder with building cards
       initDemoMap();
     }
   </script>
@@ -521,7 +586,6 @@
     let map = null;
     let markers = [];
     let directionsRenderer = null;
-    let currentInfoPanel = null;
     let userMarker = null;
     let userAccuracyCircle = null;
     let userLocationInfoWindow = null;
@@ -540,9 +604,9 @@
           <div onclick="showBuildingInfoById('${b.id}')"
                style="display:flex;align-items:center;gap:8px;padding:10px 14px;
                       background:var(--bg-card);border-radius:12px;cursor:pointer;
-                      border:2px solid ${b.color}30;transition:all .2s;min-width:140px"
-               onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 8px 20px rgba(0,0,0,.15)'"
-               onmouseout="this.style.transform='';this.style.boxShadow=''">
+                      border:1px solid var(--border);transition:all .2s;min-width:140px"
+               onmouseover="this.style.transform='translateY(-2px)';this.style.borderColor='var(--primary)'"
+               onmouseout="this.style.transform='';this.style.borderColor='var(--border)'">
             <span style="font-size:1.3rem">${b.icon}</span>
             <div>
               <div style="font-weight:700;font-size:.82rem;color:var(--text-primary)">${b.name}</div>
@@ -552,7 +616,6 @@
         `;
       }).join('');
 
-      // Check for ?to= param
       const params = new URLSearchParams(window.location.search);
       if (params.has('to')) showBuildingInfoById(params.get('to'));
     }
@@ -568,7 +631,6 @@
       // Show user's own live location pin on by default
       startUserLocationTracking(false);
 
-      // Check for ?to= param (navigate directly to a building)
       const params = new URLSearchParams(window.location.search);
       if (params.has('to')) {
         const building = MapConfig.getBuildingById(params.get('to'));
@@ -579,12 +641,13 @@
         }
       }
 
-      // Zoom controls
       document.getElementById('btn-zoom-in').onclick = () => map.setZoom(map.getZoom() + 1);
       document.getElementById('btn-zoom-out').onclick = () => map.setZoom(map.getZoom() - 1);
       document.getElementById('btn-center').onclick = () => { map.setCenter(CAMPUS_CENTER); map.setZoom(MapConfig.DEFAULT_ZOOM); };
       document.getElementById('btn-satellite').onclick = () => {
-        map.setMapTypeId(map.getMapTypeId() === 'roadmap' ? 'satellite' : 'roadmap');
+        const nextType = map.getMapTypeId() === 'roadmap' ? 'satellite' : 'roadmap';
+        map.setMapTypeId(nextType);
+        document.getElementById('btn-satellite').classList.toggle('satellite-active', nextType === 'satellite');
       };
     }
     window.initGoogleMap = initGoogleMap;
@@ -623,7 +686,6 @@
     // ── Navigate to Building ───────────────────────
     function navigateToBuilding(building) {
       if (!map) {
-        // Demo mode
         const dist = Math.floor(Math.random() * 400 + 100);
         const time = Math.ceil(dist / 84);
         Utils.showToast(`Walking to ${building.name} · ${dist}m · ${time} min`, 'info', 5000);
@@ -635,31 +697,27 @@
           const origin = { lat: pos.coords.latitude, lng: pos.coords.longitude };
           const dest = { lat: building.lat, lng: building.lng };
 
-          // Show route panel
           if (window.innerWidth <= 768) closeInfoPanel();
           document.getElementById('rp-dest').textContent = building.name;
           document.getElementById('rp-distance').textContent = '—';
           document.getElementById('rp-time').textContent = '—';
           document.getElementById('route-panel').style.display = 'block';
-          document.getElementById('btn-clear-route').style.display = 'block';
+          document.getElementById('btn-clear-route').style.display = 'inline-flex';
 
-          // Clear previous route before drawing new one
           if (directionsRenderer) directionsRenderer.setMap(null);
 
-          // Get directions
           directionsRenderer = MapConfig.getDirections(map, origin, dest, (result) => {
             if (result.success) {
               const leg = result.result.routes[0].legs[0];
               document.getElementById('rp-distance').textContent = leg.distance.text;
               document.getElementById('rp-time').textContent = leg.duration.text;
-              Utils.showToast(`Route found to ${building.name} 🧭`, 'success');
+              Utils.showToast(`Route found to ${building.name}`, 'success');
             } else {
               Utils.showToast('Could not calculate route. Try again.', 'warning');
             }
           });
         },
         () => {
-          // Fallback: use campus center as origin
           const dist = MapConfig.calculateDistance(
             CAMPUS_CENTER.lat, CAMPUS_CENTER.lng,
             building.lat, building.lng
@@ -668,7 +726,7 @@
           document.getElementById('rp-distance').textContent = MapConfig.formatDistance(dist);
           document.getElementById('rp-time').textContent = MapConfig.estimateWalkTime(dist);
           document.getElementById('route-panel').style.display = 'block';
-          document.getElementById('btn-clear-route').style.display = 'block';
+          document.getElementById('btn-clear-route').style.display = 'inline-flex';
           document.getElementById('no-location-banner').style.display = 'block';
           setTimeout(() => { document.getElementById('no-location-banner').style.display = 'none'; }, 4000);
         }
@@ -681,6 +739,7 @@
       document.getElementById('btn-clear-route').style.display = 'none';
     }
     window.clearRoute = clearRoute;
+    document.getElementById('btn-clear-route').addEventListener('click', clearRoute);
 
     // ── My Location (ON by default) ─────────────────
     function updateUserLocationPin(lat, lng, accuracy, centerMap) {
@@ -710,7 +769,7 @@
           },
         });
         userLocationInfoWindow = new google.maps.InfoWindow({
-          content: '<div style="font-family:Inter,sans-serif;padding:4px 6px;color:#0f172a"><strong>📍 Your Location</strong><div style="font-size:0.78rem;color:#64748b;margin-top:2px">Live GPS position</div></div>',
+          content: '<div style="font-family:Inter,sans-serif;padding:4px 6px;color:#0f172a"><strong>Your Location</strong><div style="font-size:0.78rem;color:#64748b;margin-top:2px">Live GPS position</div></div>',
         });
         userMarker.addListener('click', () => userLocationInfoWindow.open(map, userMarker));
       } else {
@@ -749,15 +808,14 @@
       locationEnabled = true;
       const btn = document.getElementById('btn-my-location');
       if (btn) {
-        btn.classList.remove('btn-outline');
-        btn.classList.add('btn-primary');
+        btn.classList.add('active');
         btn.setAttribute('aria-pressed', 'true');
       }
 
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           updateUserLocationPin(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy, centerOnUpdate);
-          if (centerOnUpdate) Utils.showToast('📍 Centered on your location!', 'success');
+          if (centerOnUpdate) Utils.showToast('Centered on your location', 'success');
         },
         () => {
           if (centerOnUpdate) Utils.showToast('Could not access location. Please enable GPS.', 'warning');
@@ -772,7 +830,7 @@
               updateUserLocationPin(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy, false);
             }
           },
-          () => { },
+          () => {},
           { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
         );
       }
@@ -792,7 +850,7 @@
 
       const results = MapConfig.searchBuildings(q).slice(0, 6);
       if (!results.length) {
-        searchResults.innerHTML = '<div style="padding:14px 16px;color:var(--text-muted);font-size:.88rem">No buildings found.</div>';
+        searchResults.innerHTML = '<div style="padding:12px 14px;color:var(--text-muted);font-size:.86rem">No buildings found.</div>';
       } else {
         searchResults.innerHTML = results.map(b => `
           <div class="search-result-item" onclick="selectBuilding('${b.id}')">
@@ -823,7 +881,6 @@
       if (map) {
         map.setCenter({ lat: building.lat, lng: building.lng });
         map.setZoom(19);
-        // Trigger marker click
         const markerObj = markers.find(m => m.building.id === id);
         if (markerObj) google.maps.event.trigger(markerObj.marker, 'click');
       }

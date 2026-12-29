@@ -321,16 +321,9 @@
       center: options.center || CAMPUS_CENTER,
       zoom: options.zoom || DEFAULT_ZOOM,
       mapTypeId: 'roadmap',
-      disableDefaultUI: false,
+      disableDefaultUI: true,
       gestureHandling: 'greedy',
-      styles: [
-        { featureType: 'poi', elementType: 'labels', stylers: [{ visibility: 'off' }] },
-        { featureType: 'transit', elementType: 'labels', stylers: [{ visibility: 'off' }] },
-        { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#a3d4f0' }] },
-        { featureType: 'landscape', elementType: 'geometry', stylers: [{ color: '#f0f7e6' }] },
-        { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#fff' }] },
-        { featureType: 'road', elementType: 'geometry.stroke', stylers: [{ color: '#d6d6d6' }] },
-      ],
+      clickableIcons: true,
       ...options.mapOptions,
     };
 
