@@ -339,7 +339,7 @@
         map,
         title: building.name,
         icon: createMarkerSvg(cat.color),
-        animation: google.maps.Animation.DROP,
+        optimized: false,
       });
 
       const infoWindow = new google.maps.InfoWindow({

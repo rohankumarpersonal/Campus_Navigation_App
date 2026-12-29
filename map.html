@@ -55,6 +55,10 @@
       background: #f1f5f9;
     }
 
+    #map-container img {
+      max-width: none;
+    }
+
     /* Google Maps-style top-left search + quick chips */
     .map-search-overlay {
       position: absolute;
@@ -466,7 +470,7 @@
         <div class="legend-item"><span class="legend-dot" style="background:#7c3aed"></span> Residential</div>
         <div class="legend-item"><span class="legend-dot" style="background:#16a34a"></span> Recreation</div>
         <div class="legend-item"><span class="legend-dot" style="background:#be185d"></span> Admin</div>
-        <div class="legend-item"><span class="legend-dot" style="background:#2563eb"></span> Your Location</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#ea4335"></span> Your Location</div>
       </div>
 
       <!-- ── Bottom-Left Layers Switcher ─────────── -->
@@ -570,7 +574,7 @@
 
     if (MAPS_API_KEY) {
       const script = document.createElement('script');
-      script.src = `https://maps.googleapis.com/maps/api/js?key=${MAPS_API_KEY}&libraries=places,directions&callback=initGoogleMap`;
+      script.src = `https://maps.googleapis.com/maps/api/js?key=${MAPS_API_KEY}&libraries=places&callback=initGoogleMap`;
       script.async = true;
       script.onerror = () => initDemoMap();
       document.head.appendChild(script);
@@ -756,66 +760,117 @@
       setTimeout(() => { banner.style.display = 'none'; }, 6000);
     }
 
+    function createUserPinOverlay(latlng, onClick) {
+      class UserLocationOverlay extends google.maps.OverlayView {
+        constructor(pos) {
+          super();
+          this.position = new google.maps.LatLng(pos.lat, pos.lng);
+          this.div = null;
+          this.setMap(map);
+        }
+        onAdd() {
+          const div = document.createElement('div');
+          div.style.position = 'absolute';
+          div.style.cursor = 'pointer';
+          div.style.transform = 'translate(-50%, -100%)';
+          div.style.zIndex = '9999';
+          div.style.pointerEvents = 'auto';
+          div.title = 'Your Approximate Location';
+          div.innerHTML = `
+            <svg width="38" height="46" viewBox="0 0 38 46" style="display:block;filter:drop-shadow(0 3px 6px rgba(0,0,0,0.38))">
+              <path d="M19 2C10.7 2 4 8.7 4 17c0 11.2 15 27 15 27s15-15.8 15-27C34 8.7 27.3 2 19 2z"
+                    fill="#ea4335" stroke="#ffffff" stroke-width="2.5"/>
+              <circle cx="19" cy="17" r="6" fill="#ffffff"/>
+            </svg>
+          `;
+          div.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (onClick) onClick();
+          });
+          this.div = div;
+          this.getPanes().floatPane.appendChild(div);
+        }
+        draw() {
+          if (!this.div) return;
+          const projection = this.getProjection();
+          if (!projection) return;
+          const point = projection.fromLatLngToDivPixel(this.position);
+          if (point) {
+            this.div.style.left = `${point.x}px`;
+            this.div.style.top = `${point.y}px`;
+          }
+        }
+        setPosition(pos) {
+          this.position = new google.maps.LatLng(pos.lat, pos.lng);
+          this.draw();
+        }
+        onRemove() {
+          if (this.div && this.div.parentNode) {
+            this.div.parentNode.removeChild(this.div);
+            this.div = null;
+          }
+        }
+      }
+      return new UserLocationOverlay(latlng);
+    }
+
     function updateUserLocationPin(lat, lng, accuracy, centerMap) {
       pendingUserLocation = { lat, lng, accuracy };
       if (!map) return;
       const latlng = { lat, lng };
+      const accMeters = Math.round(accuracy || 0);
+      const circleRadius = accuracy ? Math.min(Math.max(accuracy, 25), 2500) : 50;
 
-      if (!userMarker) {
-        userMarker = new google.maps.Marker({
-          position: latlng,
+      // Approximate location circle centered at (lat, lng)
+      if (!userAccuracyCircle) {
+        userAccuracyCircle = new google.maps.Circle({
           map,
-          title: 'You are here',
-          zIndex: 9999,
-          animation: google.maps.Animation.DROP,
-          icon: {
-            path: 'M 0,0 C -2,-20 -10,-22 -10,-30 A 10,10 0 1,1 10,-30 C 10,-22 2,-20 0,0 z',
-            fillColor: '#2563eb',
-            fillOpacity: 1,
-            strokeColor: '#ffffff',
-            strokeWeight: 2.5,
-            scale: 1.25,
-            labelOrigin: new google.maps.Point(0, -30),
-          },
-          label: {
-            text: '●',
-            color: '#ffffff',
-            fontSize: '11px',
-          },
+          center: latlng,
+          radius: circleRadius,
+          zIndex: 1,
+          fillColor: '#2563eb',
+          fillOpacity: 0.14,
+          strokeColor: '#2563eb',
+          strokeOpacity: 0.45,
+          strokeWeight: 1.5,
+          clickable: false,
         });
-        userLocationInfoWindow = new google.maps.InfoWindow({
-          content: '<div style="font-family:Inter,sans-serif;padding:4px 6px;color:#0f172a"><strong>📍 Your Location</strong><div style="font-size:0.78rem;color:#64748b;margin-top:2px">Live GPS position</div></div>',
-        });
-        userMarker.addListener('click', () => userLocationInfoWindow.open(map, userMarker));
       } else {
-        userMarker.setPosition(latlng);
-        userMarker.setMap(map);
+        userAccuracyCircle.setCenter(latlng);
+        userAccuracyCircle.setRadius(circleRadius);
+        userAccuracyCircle.setMap(map);
       }
 
-      if (accuracy && accuracy < 500) {
-        if (!userAccuracyCircle) {
-          userAccuracyCircle = new google.maps.Circle({
-            map,
-            center: latlng,
-            radius: accuracy,
-            zIndex: 1,
-            fillColor: '#3b82f6',
-            fillOpacity: 0.12,
-            strokeColor: '#3b82f6',
-            strokeOpacity: 0.35,
-            strokeWeight: 1,
-            clickable: false,
-          });
-        } else {
-          userAccuracyCircle.setCenter(latlng);
-          userAccuracyCircle.setRadius(accuracy);
-          userAccuracyCircle.setMap(map);
-        }
+      const infoHtml = `<div style="font-family:Inter,sans-serif;padding:4px 6px;color:#0f172a">
+        <strong>📍 Your Location</strong>
+        <div style="font-size:0.78rem;color:#64748b;margin-top:2px">
+          ${accMeters ? `Approximate (±${accMeters} m)` : 'Current position'}
+        </div>
+      </div>`;
+
+      if (!userLocationInfoWindow) {
+        userLocationInfoWindow = new google.maps.InfoWindow({ content: infoHtml });
+      } else {
+        userLocationInfoWindow.setContent(infoHtml);
+      }
+
+      // Pin directly at the centre of the approximate location circle
+      if (!userMarker) {
+        userMarker = createUserPinOverlay(latlng, () => {
+          const pos = pendingUserLocation
+            ? { lat: pendingUserLocation.lat, lng: pendingUserLocation.lng }
+            : latlng;
+          userLocationInfoWindow.setPosition(pos);
+          userLocationInfoWindow.open(map);
+        });
+      } else {
+        userMarker.setPosition(latlng);
+        if (!userMarker.getMap()) userMarker.setMap(map);
       }
 
       if (centerMap) {
         map.panTo(latlng);
-        if (map.getZoom() < 17) map.setZoom(18);
+        if (map.getZoom() < 16) map.setZoom(17);
       }
     }
 
